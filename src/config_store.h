@@ -14,6 +14,8 @@ bool config_store_factory_reset(void);
 // Boot-loop protection in RTC_NOINIT memory
 uint32_t config_store_record_boot(int reset_reason);
 void config_store_mark_boot_healthy(void);
+bool config_store_take_safe_retry(uint32_t max_retries); // false = automatic safe-mode exits exhausted
+void config_store_clear_safe_retries(void);
 
 // Password-only recovery via 5x rapid power-cycles (< 15s uptime each)
 bool config_store_handle_pwr_cycle(int reset_reason, AppConfig *cfg);

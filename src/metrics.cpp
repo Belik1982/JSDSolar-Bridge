@@ -10,6 +10,7 @@
 #include "esp_crt_bundle.h"
 #include "esp_http_client.h"
 #include "esp_log.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
@@ -84,7 +85,14 @@ static size_t     s_ev_head = 0;
 static size_t     s_ev_count = 0;
 static uint32_t   s_ev_seq = 0;
 static uint32_t   s_last_sched_ms = 0;
-static uint32_t   s_last_sched_wr_ms = 0;
+
+#define SCHED_ACTIONS          3    // 0=chg_prio, 1=ac_chg_a, 2=out_prio
+#define SCHED_CHG_SOLAR_ONLY   1    // 0x4104: 0=PV+Grid, 1=Solar Only, 2=Grid First, 3=Solar First
+#define SCHED_SOC_HYST_PCT     3
+
+static uint32_t   s_last_sched_wr_ms[SCHED_ACTIONS] = {};
+static uint8_t    s_sched_next_act = 0;
+static bool       s_sched_soc_hold[MAX_SCHED_RULES] = {};
 
 static void appendf(char *buf, size_t max_len, size_t *pos, const char *fmt, ...) {
     if (*pos >= max_len) return;
@@ -641,12 +649,12 @@ bool metrics_stream_events_json(HistChunkFn emit, void *ctx) {
     return emit("]}", 2, ctx);
 }
 
-static void events_detect_tick(const InverterState &inv, const JkBmsState &bms, uint32_t ts) {
+static void events_detect_tick(const InverterState &inv, const JkBmsState &bms) {
     static bool     s_inv_seen = false;
     static bool     s_grid_ok = true;
     static uint8_t  s_grid_bad_cnt = 0;
     static uint8_t  s_grid_ok_cnt = 0;
-    static uint32_t s_grid_lost_ts = 0;
+    static uint32_t s_grid_lost_up_s = 0;
     static uint8_t  s_last_mode = 0;
     static bool     s_low_soc_armed = true;
     static bool     s_hi_delta_armed = true;
@@ -655,19 +663,22 @@ static void events_detect_tick(const InverterState &inv, const JkBmsState &bms, 
     static bool     s_bms_seen = false;
     static bool     s_bms_was_on = false;
 
+    // Monotonic: wall clock jumps from uptime to epoch once NTP syncs mid-outage
+    uint32_t up_s = (uint32_t)(esp_timer_get_time() / 1000000LL);
+
     if (inv.online) {
         bool g_now = (inv.grid_v >= 100.0f);
         if (!s_inv_seen) {
             s_inv_seen = true;
             s_grid_ok = g_now;
-            if (!g_now) s_grid_lost_ts = ts;
+            if (!g_now) s_grid_lost_up_s = up_s;
         } else {
             if (s_grid_ok && !g_now) {
                 s_grid_ok_cnt = 0;
                 if (++s_grid_bad_cnt >= 2) {
                     s_grid_ok = false;
                     s_grid_bad_cnt = 0;
-                    s_grid_lost_ts = ts;
+                    s_grid_lost_up_s = up_s;
                     metrics_record_event(EV_GRID_LOST, 1, (int16_t)lroundf(inv.grid_v * 10.0f), 0);
                 }
             } else if (!s_grid_ok && g_now) {
@@ -675,7 +686,7 @@ static void events_detect_tick(const InverterState &inv, const JkBmsState &bms, 
                 if (++s_grid_ok_cnt >= 2) {
                     s_grid_ok = true;
                     s_grid_ok_cnt = 0;
-                    int32_t dur = (s_grid_lost_ts > 0 && ts >= s_grid_lost_ts) ? (int32_t)(ts - s_grid_lost_ts) : 0;
+                    int32_t dur = (int32_t)(up_s - s_grid_lost_up_s);
                     metrics_record_event(EV_GRID_RESTORED, 0, (int16_t)lroundf(inv.grid_v * 10.0f), dur);
                 }
             } else {
@@ -758,42 +769,58 @@ static void scheduler_tick(void) {
     bool time_ok = (sys.ntp_synced && (int64_t)tnow > 1700000000LL);
     if (time_ok) localtime_r(&tnow, &lt);
 
+    if (!sc.enabled) memset(s_sched_soc_hold, 0, sizeof(s_sched_soc_hold));
+
     if (sc.enabled && cfg.inv_write_enabled && cfg.web_pass[0] != '\0' &&
         time_ok && lt.tm_year >= 120 && inv.online && inv_cfg.valid && inv_cfg.supported) {
         int cur_m = lt.tm_hour * 60 + lt.tm_min;
+        float soc = bms.online ? bms.soc_pct : inv.bat_soc;
+
+        // First matching rule wins independently for each action
+        int sel[SCHED_ACTIONS] = {-1, -1, -1};
         for (size_t i = 0; i < MAX_SCHED_RULES; ++i) {
             const SchedRule &r = sc.rules[i];
-            if (!r.enabled) continue;
             int st = (int)r.start_h * 60 + (int)r.start_m;
             int en = (int)r.end_h * 60 + (int)r.end_m;
-            if (st == en) continue;
-            bool in_win = (st < en) ? (cur_m >= st && cur_m < en) : (cur_m >= st || cur_m < en);
-            if (!in_win) continue;
-
-            active = (uint8_t)(i + 1);
-            float soc = bms.online ? bms.soc_pct : inv.bat_soc;
-            if (r.max_soc >= 20 && soc >= (float)r.max_soc) {
-                break;
+            bool in_win = r.enabled && r.action < SCHED_ACTIONS && st != en &&
+                          ((st < en) ? (cur_m >= st && cur_m < en) : (cur_m >= st || cur_m < en));
+            if (!in_win || sel[r.action] >= 0) {
+                s_sched_soc_hold[i] = false;
+                continue;
             }
+            sel[r.action] = (int)i;
+            if (active == 0) active = (uint8_t)(i + 1);
 
-            const char *key = nullptr;
-            uint16_t addr = 0;
-            if (r.action == 0) { key = "chg_prio"; addr = 0x4104; }
-            else if (r.action == 1) { key = "ac_chg_a"; addr = 0x4105; }
-            else if (r.action == 2) { key = "out_prio"; addr = 0x4102; }
-            if (!key) break;
+            // Stop SOC latch: set at max_soc, released only below max_soc - hysteresis
+            int soc_lim = (int)r.max_soc - (s_sched_soc_hold[i] ? SCHED_SOC_HYST_PCT : 0);
+            s_sched_soc_hold[i] = (r.max_soc >= 20 && soc >= (float)soc_lim);
+        }
 
-            uint16_t cur_raw = inv_cfg.raw_4100[addr - 0x4100];
-            if (cur_raw != r.value && (s_last_sched_wr_ms == 0 || (uint32_t)(now - s_last_sched_wr_ms) >= 120000U)) {
-                s_last_sched_wr_ms = now;
-                uint32_t req_id = 0;
-                char err[64] = {};
-                int code = modbus_jsd_enqueue_write(key, r.value, &req_id, err, sizeof(err));
-                if (code == 202) {
-                    metrics_record_event(EV_SCHED_APPLIED, 0, (int16_t)active, ((int32_t)r.action << 16) | r.value);
-                } else {
-                    metrics_record_event(EV_SCHED_ERR, 1, (int16_t)active, (int32_t)code);
-                }
+        static const struct { const char *key; uint16_t addr; } kActs[SCHED_ACTIONS] = {
+            {"chg_prio", 0x4104}, {"ac_chg_a", 0x4105}, {"out_prio", 0x4102},
+        };
+        // One write per tick (Modbus queue depth is 1), round-robin so no action starves another
+        for (uint8_t k = 0; k < SCHED_ACTIONS; ++k) {
+            uint8_t act = (uint8_t)((s_sched_next_act + k) % SCHED_ACTIONS);
+            if (sel[act] < 0) continue;
+            uint16_t target = sc.rules[sel[act]].value;
+            if (s_sched_soc_hold[sel[act]]) {
+                if (act != 0) continue; // max_soc only gates non-source actions
+                target = SCHED_CHG_SOLAR_ONLY;
+            }
+            if (inv_cfg.raw_4100[kActs[act].addr - 0x4100] == target) continue;
+            if (s_last_sched_wr_ms[act] != 0 && (uint32_t)(now - s_last_sched_wr_ms[act]) < 120000U) continue;
+
+            s_last_sched_wr_ms[act] = now;
+            s_sched_next_act = (uint8_t)((act + 1) % SCHED_ACTIONS);
+            int16_t rule_no = (int16_t)(sel[act] + 1);
+            uint32_t req_id = 0;
+            char err[64] = {};
+            int code = modbus_jsd_enqueue_write(kActs[act].key, target, &req_id, err, sizeof(err));
+            if (code == 202) {
+                metrics_record_event(EV_SCHED_APPLIED, 0, rule_no, ((int32_t)act << 16) | target);
+            } else {
+                metrics_record_event(EV_SCHED_ERR, 1, rule_no, (int32_t)code);
             }
             break;
         }
@@ -851,7 +878,7 @@ static void history_and_peaks_tick(void) {
             upd_peak(&s_peaks.dsg, bat_w < 0 ? -bat_w : 0, ts);
         }
         app_state_unlock();
-        events_detect_tick(inv, bms, ts);
+        events_detect_tick(inv, bms);
     }
 
     if ((do_h30 || do_h24) && (inv.online || bms.online)) {
@@ -888,7 +915,6 @@ static void history_and_peaks_tick(void) {
             push_hist_ring(s_hist_24h, HIST_24H_CAP, &s_hist_24h_head, &s_hist_24h_count, pt);
         }
         app_state_unlock();
-        events_detect_tick(inv, bms, ts);
     }
 }
 
@@ -1176,7 +1202,8 @@ static int push_payload_http(const char *body, size_t body_len) {
     if (!wifi_ok || url[0] == '\0' || body_len == 0) {
         return -1;
     }
-    if (!net_ble_lock(5000)) {
+    // Must outlast a full BLE connect attempt (up to 8.5s under the lock when BMS is off)
+    if (!net_ble_lock(12000)) {
         return -2;
     }
 
@@ -1322,7 +1349,8 @@ int metrics_push_trigger_test(void) {
     xSemaphoreTake(s_test_done_sem, 0); // drain stale signal
     xTaskNotifyGive(s_push_task);
     int res = -4;
-    if (xSemaphoreTake(s_test_done_sem, pdMS_TO_TICKS(12000)) == pdTRUE) {
+    // 12s net/BLE lock + 10s HTTP timeout + margin
+    if (xSemaphoreTake(s_test_done_sem, pdMS_TO_TICKS(24000)) == pdTRUE) {
         res = s_test_result;
     }
     xSemaphoreGive(s_test_req_mutex);

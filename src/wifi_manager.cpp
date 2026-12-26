@@ -28,9 +28,15 @@ static uint32_t s_last_reconnect_ms = 0;
 static int s_dns_sock = -1;
 static int s_mdns_sock = -1;
 
-static void start_ap_mode(void) {
-    if (s_ap_enabled) return;
+// Copies the full field width: a 32-byte SSID and a 64-hex PSK have no room for a terminator
+static void fill_sta_config(wifi_config_t *c, const char *ssid, const char *pass) {
+    memset(c, 0, sizeof(*c));
+    memcpy(c->sta.ssid, ssid, strnlen(ssid, sizeof(c->sta.ssid)));
+    memcpy(c->sta.password, pass, strnlen(pass, sizeof(c->sta.password)));
+    c->sta.threshold.authmode = pass[0] ? WIFI_AUTH_WPA_WPA2_PSK : WIFI_AUTH_OPEN;
+}
 
+static esp_err_t set_ap_config(void) {
     wifi_config_t ap_cfg = {};
     char ap_ssid[33] = {};
     char ap_pass[33] = {};
@@ -53,21 +59,29 @@ static void start_ap_mode(void) {
         ap_cfg.ap.authmode = WIFI_AUTH_WPA_WPA2_PSK;
     }
 
+    esp_err_t err = esp_wifi_set_config(WIFI_IF_AP, &ap_cfg);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "esp_wifi_set_config(AP) failed: %s", esp_err_to_name(err));
+    }
+    return err;
+}
+
+static void start_ap_mode(void) {
+    if (s_ap_enabled) return;
+
     esp_err_t err = esp_wifi_set_mode(s_sta_enabled ? WIFI_MODE_APSTA : WIFI_MODE_AP);
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "esp_wifi_set_mode(AP) failed: %s", esp_err_to_name(err));
         return;
     }
-    err = esp_wifi_set_config(WIFI_IF_AP, &ap_cfg);
-    if (err != ESP_OK) {
-        ESP_LOGW(TAG, "esp_wifi_set_config(AP) failed: %s", esp_err_to_name(err));
-        return;
-    }
+    if (set_ap_config() != ESP_OK) return;
     s_ap_enabled = true;
 
+    char ap_ssid[33] = {};
     app_state_lock();
     g_sys.ap_active = true;
     strncpy(g_sys.ap_ip, "192.168.4.1", sizeof(g_sys.ap_ip) - 1);
+    strncpy(ap_ssid, g_sys.ap_ssid, sizeof(ap_ssid) - 1);
     app_state_unlock();
 
     ESP_LOGW(TAG, "Captive Portal AP enabled: SSID='%s' IP=192.168.4.1", ap_ssid);
@@ -391,29 +405,27 @@ void wifi_manager_init(bool force_recovery_ap) {
 
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
 
-    if (ssid[0] == '\0' || force_recovery_ap) {
-        s_sta_enabled = (ssid[0] != '\0');
-        wifi_config_t sta_cfg = {};
-        if (s_sta_enabled) {
-            strncpy((char *)sta_cfg.sta.ssid, ssid, sizeof(sta_cfg.sta.ssid) - 1);
-            strncpy((char *)sta_cfg.sta.password, pass, sizeof(sta_cfg.sta.password) - 1);
-            ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_APSTA));
-            ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &sta_cfg));
-        } else {
-            ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
+    bool want_ap = (ssid[0] == '\0') || force_recovery_ap;
+    s_sta_enabled = (ssid[0] != '\0');
+    s_last_sta_ok_ms = app_millis();
+    if (s_sta_enabled) {
+        wifi_config_t sta_cfg;
+        fill_sta_config(&sta_cfg, ssid, pass);
+        ESP_ERROR_CHECK(esp_wifi_set_mode(want_ap ? WIFI_MODE_APSTA : WIFI_MODE_STA));
+        esp_err_t err = esp_wifi_set_config(WIFI_IF_STA, &sta_cfg);
+        if (err != ESP_OK) {
+            // Bad saved credentials must not abort() into a boot loop
+            ESP_LOGE(TAG, "Saved Wi-Fi config rejected (%s), falling back to AP", esp_err_to_name(err));
+            s_sta_enabled = false;
+            s_force_ap = true;
+            want_ap = true;
         }
-        ESP_ERROR_CHECK(esp_wifi_start());
+    }
+    if (!s_sta_enabled) ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
+    ESP_ERROR_CHECK(esp_wifi_start());
+    if (want_ap) {
         start_ap_mode();
     } else {
-        s_sta_enabled = true;
-        s_last_sta_ok_ms = app_millis();
-        wifi_config_t sta_cfg = {};
-        strncpy((char *)sta_cfg.sta.ssid, ssid, sizeof(sta_cfg.sta.ssid) - 1);
-        strncpy((char *)sta_cfg.sta.password, pass, sizeof(sta_cfg.sta.password) - 1);
-        sta_cfg.sta.threshold.authmode = pass[0] ? WIFI_AUTH_WPA_WPA2_PSK : WIFI_AUTH_OPEN;
-        ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-        ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &sta_cfg));
-        ESP_ERROR_CHECK(esp_wifi_start());
         ESP_LOGI(TAG, "Starting Wi-Fi STA for SSID='%s'", ssid);
     }
 
@@ -446,13 +458,31 @@ void wifi_manager_reconfigure(void) {
     s_force_ap = false;
     s_sta_enabled = true;
     s_last_sta_ok_ms = app_millis();
-    wifi_config_t sta_cfg = {};
-    strncpy((char *)sta_cfg.sta.ssid, ssid, sizeof(sta_cfg.sta.ssid) - 1);
-    strncpy((char *)sta_cfg.sta.password, pass, sizeof(sta_cfg.sta.password) - 1);
-    sta_cfg.sta.threshold.authmode = pass[0] ? WIFI_AUTH_WPA_WPA2_PSK : WIFI_AUTH_OPEN;
+    wifi_config_t sta_cfg;
+    fill_sta_config(&sta_cfg, ssid, pass);
     esp_wifi_set_mode(s_ap_enabled ? WIFI_MODE_APSTA : WIFI_MODE_STA);
-    esp_wifi_set_config(WIFI_IF_STA, &sta_cfg);
+    esp_err_t err = ESP_FAIL;
+    for (int i = 0; i < 5; ++i) {
+        err = esp_wifi_set_config(WIFI_IF_STA, &sta_cfg);
+        if (err != ESP_ERR_WIFI_STATE) break; // still finishing the previous connect attempt
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Wi-Fi config rejected (%s), raising AP", esp_err_to_name(err));
+        s_sta_enabled = false;
+        s_force_ap = true;
+        start_ap_mode();
+        return;
+    }
     esp_wifi_connect();
+}
+
+void wifi_manager_apply_ap_config(void) {
+    if (!s_ap_enabled) return;
+    if (set_ap_config() == ESP_OK) {
+        esp_wifi_deauth_sta(0); // drop all clients so they rejoin with the new password
+        ESP_LOGI(TAG, "AP configuration updated");
+    }
 }
 
 void wifi_manager_force_ap(void) {

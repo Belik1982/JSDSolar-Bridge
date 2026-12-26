@@ -66,6 +66,9 @@ static uint32_t s_last_cell_poll_ms = 0;
 static uint32_t s_ready_at_ms = 0;
 static volatile bool s_just_subscribed = false;
 static volatile bool s_reapply_cfg = false;
+static volatile bool s_mac_changed = false;
+static uint8_t s_conn_fail_streak = 0;      // attempts since BLE_ST_READY was last reached
+static uint32_t s_conn_attempt_end_ms = 0;
 static volatile bool s_req_scan = false;
 static volatile bool s_logged_cell_first = false;
 static uint8_t s_notify_log_cnt = 0;
@@ -92,6 +95,13 @@ static int gap_event_cb(struct ble_gap_event *event, void *arg);
 static void set_ble_state(BleState st) {
     s_ble_state = st;
     s_state_since_ms = app_millis();
+}
+
+// 5s, 10s, 20s, 40s, 60s, 60s...
+static uint32_t connect_backoff_ms(void) {
+    if (s_conn_fail_streak == 0) return 0;
+    uint32_t ms = 5000U << (s_conn_fail_streak - 1);
+    return (ms > 60000U) ? 60000U : ms;
 }
 
 static void set_ble_diag(uint8_t stage, uint8_t err, int16_t rc) {
@@ -724,6 +734,7 @@ static int gap_event_cb(struct ble_gap_event *event, void *arg) {
                 event->notify_rx.attr_handle != s_chr_val_handle) {
                 break;
             }
+            if (s_ble_state == BLE_ST_DISCONNECTING) break; // late frames may belong to a replaced BMS
             uint16_t len = OS_MBUF_PKTLEN(event->notify_rx.om);
             if (len > sizeof(s_notify_tmp)) len = sizeof(s_notify_tmp);
             if (os_mbuf_copydata(event->notify_rx.om, 0, len, s_notify_tmp) == 0) {
@@ -859,9 +870,19 @@ static void jkbms_poll_task(void *arg) {
             }
             s_device_info_received = false;
             s_last_cell_poll_ms = 0;
+            s_conn_fail_streak = 0;
+            portENTER_CRITICAL(&s_rx_mux);
+            s_has_devinfo_frame = false;
+            s_has_cellinfo_frame = false;
+            s_has_settings_frame = false;
+            portEXIT_CRITICAL(&s_rx_mux);
             app_state_lock();
             g_bms.detected_proto = 0;
             g_bms.online = false;
+            if (s_mac_changed) {
+                s_mac_changed = false;
+                g_bms.cfg.valid = false;
+            }
             app_state_unlock();
         }
 
@@ -982,7 +1003,12 @@ static void jkbms_poll_task(void *arg) {
                 vTaskDelay(pdMS_TO_TICKS(500));
                 continue;
             }
+            if ((uint32_t)(now - s_conn_attempt_end_ms) < connect_backoff_ms()) {
+                vTaskDelay(pdMS_TO_TICKS(500));
+                continue;
+            }
             if (net_ble_lock(3000)) {
+                if (s_conn_fail_streak < 5) s_conn_fail_streak++; // cleared once BLE_ST_READY is reached
                 ble_addr_t peer = {};
                 peer.type = addr_type ? BLE_ADDR_RANDOM : BLE_ADDR_PUBLIC;
                 memcpy(peer.val, target_le, 6);
@@ -1017,8 +1043,10 @@ static void jkbms_poll_task(void *arg) {
                     }
                 }
                 net_ble_unlock();
+                s_conn_attempt_end_ms = app_millis();
             }
         } else if (s_ble_state == BLE_ST_READY) {
+            s_conn_fail_streak = 0;
             if (s_just_subscribed) {
                 s_just_subscribed = false;
                 s_last_devinfo_req_ms = 0;
@@ -1035,6 +1063,8 @@ static void jkbms_poll_task(void *arg) {
                         send_jk_cmd(0x97);
                     }
                 } else if ((s_last_cell_poll_ms == 0 && (uint32_t)(now - s_last_devinfo_req_ms) >= 300) ||
+                           // 0x01 settings only arrive in reply to 0x96: refresh them on long-lived links
+                           (s_last_cell_poll_ms != 0 && (uint32_t)(now - s_last_cell_poll_ms) >= 600000U) ||
                            (s_last_cell_poll_ms != 0 &&
                             (uint32_t)(now - s_last_cell_poll_ms) >= interval_ms &&
                             (bms_last_ok_ms == 0 || (uint32_t)(now - bms_last_ok_ms) >= interval_ms))) {
@@ -1060,7 +1090,14 @@ void jkbms_ble_init(void) {
     xTaskCreate(jkbms_poll_task, "jkbms_ble", 4096, nullptr, 4, nullptr);
 }
 
-void jkbms_ble_apply_config(void) {
+void jkbms_ble_apply_config(bool mac_changed) {
+    if (mac_changed) {
+        // Drop the old BMS limits right away; the poll task repeats this after disconnecting
+        app_state_lock();
+        g_bms.cfg.valid = false;
+        app_state_unlock();
+        s_mac_changed = true;
+    }
     s_reapply_cfg = true;
 }
 

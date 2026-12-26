@@ -323,7 +323,7 @@ struct SchedRule {
     uint8_t end_m;   // 0..59
     uint8_t action;  // 0=chg_prio(0x4104), 1=ac_chg_a(0x4105), 2=out_prio(0x4102)
     uint8_t value;   // target raw value
-    uint8_t max_soc; // 0=ignore, 20..100=only apply while SOC < max_soc
+    uint8_t max_soc; // 0=ignore, 20..100=stop SOC: action 0 falls back to Solar Only, others are not applied
 };
 
 struct ScheduleConfig {

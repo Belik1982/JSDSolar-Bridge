@@ -14,6 +14,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "cJSON.h"
+#include "esp_app_desc.h"
+#include "esp_app_format.h"
 #include "esp_core_dump.h"
 #include "esp_http_server.h"
 #include "esp_log.h"
@@ -158,6 +160,28 @@ static void set_session_cookie_hdr(httpd_req_t *req, char hdr_buf[112], const ch
     httpd_resp_set_hdr(req, "Set-Cookie", hdr_buf);
 }
 
+static void set_sec_hdrs(httpd_req_t *req) {
+    httpd_resp_set_hdr(req, "X-Content-Type-Options", "nosniff");
+    httpd_resp_set_hdr(req, "X-Frame-Options", "DENY");
+}
+
+static void set_api_hdrs(httpd_req_t *req) {
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    set_sec_hdrs(req);
+}
+
+// Failed-attempt counter and lockout shared by /api/login and Basic Auth
+static bool login_locked(void) {
+    return s_login_lock_until_ms != 0 && (int32_t)(s_login_lock_until_ms - app_millis()) > 0;
+}
+
+static void login_failed(void) {
+    if (++s_login_fails >= 5) {
+        s_login_lock_until_ms = app_millis() + 15000U;
+        s_login_fails = 0;
+    }
+}
+
 static bool check_auth(httpd_req_t *req) {
     char user[33] = {};
     char pass[65] = {};
@@ -172,6 +196,13 @@ static bool check_auth(httpd_req_t *req) {
     char hdr[180] = {};
     if (httpd_req_get_hdr_value_str(req, "Authorization", hdr, sizeof(hdr)) == ESP_OK &&
         strncasecmp(hdr, "Basic ", 6) == 0) {
+        if (login_locked()) {
+            httpd_resp_set_status(req, "429 Too Many Requests");
+            httpd_resp_set_type(req, "application/json; charset=utf-8");
+            set_api_hdrs(req);
+            httpd_resp_send(req, "{\"ok\":false,\"err\":\"rate_limited\"}", HTTPD_RESP_USE_STRLEN);
+            return false;
+        }
         unsigned char dec[140] = {};
         size_t olen = 0;
         if (mbedtls_base64_decode(dec, sizeof(dec) - 1, &olen,
@@ -180,14 +211,16 @@ static bool check_auth(httpd_req_t *req) {
             char expected[104] = {};
             snprintf(expected, sizeof(expected), "%s:%s", user, pass);
             if (ct_streq((const char *)dec, expected)) {
+                // Counter is not reset here: a polling client must not mask a parallel brute force
                 return true;
             }
         }
+        login_failed();
     }
 
     httpd_resp_set_status(req, "401 Unauthorized");
     httpd_resp_set_type(req, "application/json; charset=utf-8");
-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    set_api_hdrs(req);
     httpd_resp_send(req, "{\"ok\":false,\"auth_required\":true}", HTTPD_RESP_USE_STRLEN);
     return false;
 }
@@ -199,29 +232,55 @@ static bool host_matches_url_hdr(const char *hdr_val, const char *host) {
     return hlen > 0 && strncasecmp(p, host, hlen) == 0 && (p[hlen] == '\0' || p[hlen] == '/');
 }
 
+// Host must be our own STA/AP address or <hostname>[.local]; blocks DNS rebinding
+static bool host_is_device(const char *host) {
+    char h[64] = {};
+    char ip[16] = {};
+    char ap_ip[16] = {};
+    char name[33] = {};
+    strncpy(h, host, sizeof(h) - 1);
+    char *colon = strchr(h, ':');
+    if (colon) *colon = '\0';
+
+    app_state_lock();
+    strncpy(ip, g_sys.ip, sizeof(ip) - 1);
+    if (g_sys.ap_active) strncpy(ap_ip, g_sys.ap_ip, sizeof(ap_ip) - 1);
+    strncpy(name, g_cfg.hostname, sizeof(name) - 1);
+    app_state_unlock();
+
+    if (h[0] == '\0') return false;
+    if (strcmp(h, ip) == 0 || strcmp(h, ap_ip) == 0) return true;
+    size_t n = strlen(name);
+    return n > 0 && strncasecmp(h, name, n) == 0 && (h[n] == '\0' || strcasecmp(h + n, ".local") == 0);
+}
+
 // Basic CSRF guard for mutating POST endpoints: checks Origin/Host match if Origin present
 static bool check_same_origin(httpd_req_t *req) {
     char origin[128] = {};
-    if (httpd_req_get_hdr_value_str(req, "Origin", origin, sizeof(origin)) != ESP_OK) {
+    esp_err_t err = httpd_req_get_hdr_value_str(req, "Origin", origin, sizeof(origin));
+    if (err == ESP_ERR_NOT_FOUND) {
         return true; // Non-browser clients (curl) omit Origin
     }
+    if (err != ESP_OK) return false; // e.g. oversized (truncated) Origin
     char host[64] = {};
     if (httpd_req_get_hdr_value_str(req, "Host", host, sizeof(host)) != ESP_OK) {
         return false;
     }
-    return host_matches_url_hdr(origin, host);
+    return host_is_device(host) && host_matches_url_hdr(origin, host);
 }
 
 // Strict CSRF guard for critical hardware-write endpoints: Origin OR Referer REQUIRED
 static bool check_strict_origin(httpd_req_t *req) {
     char host[64] = {};
-    if (httpd_req_get_hdr_value_str(req, "Host", host, sizeof(host)) != ESP_OK) {
+    if (httpd_req_get_hdr_value_str(req, "Host", host, sizeof(host)) != ESP_OK || !host_is_device(host)) {
         return false;
     }
     char origin[128] = {};
-    if (httpd_req_get_hdr_value_str(req, "Origin", origin, sizeof(origin)) == ESP_OK) {
+    esp_err_t err = httpd_req_get_hdr_value_str(req, "Origin", origin, sizeof(origin));
+    if (err == ESP_OK) {
         return host_matches_url_hdr(origin, host);
     }
+    if (err != ESP_ERR_NOT_FOUND) return false;
     char ref[160] = {};
     if (httpd_req_get_hdr_value_str(req, "Referer", ref, sizeof(ref)) == ESP_OK) {
         return host_matches_url_hdr(ref, host);
@@ -240,7 +299,7 @@ static bool require_json_ct(httpd_req_t *req) {
 static esp_err_t send_json(httpd_req_t *req, const char *json, const char *status = "200 OK") {
     httpd_resp_set_status(req, status);
     httpd_resp_set_type(req, "application/json; charset=utf-8");
-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    set_api_hdrs(req);
     return httpd_resp_send(req, json, HTTPD_RESP_USE_STRLEN);
 }
 
@@ -310,10 +369,58 @@ static bool valid_http_url(const char *s) {
     return strncasecmp(s, "http://", 7) == 0 || strncasecmp(s, "https://", 8) == 0;
 }
 
+// Compares scheme://host[:port] of two URLs
+static bool same_url_origin(const char *a, const char *b) {
+    auto origin_len = [](const char *u) -> size_t {
+        const char *p = strstr(u, "://");
+        p = p ? (p + 3) : u;
+        return (size_t)(p - u) + strcspn(p, "/?#");
+    };
+    size_t la = origin_len(a), lb = origin_len(b);
+    return la == lb && strncasecmp(a, b, la) == 0;
+}
+
+// Empty (open network), 8..63 printable ASCII chars, or 64 hex digits (raw PSK)
+static bool valid_wifi_pass(const char *s) {
+    size_t len = strlen(s);
+    if (len == 0) return true;
+    if (len < 8 || len > 64) return false;
+    for (size_t i = 0; i < len; ++i) {
+        unsigned char c = (unsigned char)s[i];
+        if (len == 64 ? !isxdigit(c) : (c < 0x20 || c > 0x7E)) return false;
+    }
+    return true;
+}
+
+static esp_err_t handle_captive_redirect(httpd_req_t *req);
+
 static esp_err_t handle_root(httpd_req_t *req) {
+    // Captive DNS maps any name to the AP; move the browser to an address accepted by check_same_origin()
+    bool ap_only = false;
+    app_state_lock();
+    ap_only = g_sys.ap_active && !g_sys.wifi_connected;
+    app_state_unlock();
+    char host[64] = {};
+    if (ap_only && httpd_req_get_hdr_value_str(req, "Host", host, sizeof(host)) == ESP_OK && !host_is_device(host)) {
+        return handle_captive_redirect(req);
+    }
+
+    // The last 8 bytes of a gzip stream start with the CRC32 of the page
+    const uint8_t *crc = WEB_UI_GZ + WEB_UI_GZ_LEN - 8;
+    char etag[48];
+    snprintf(etag, sizeof(etag), "\"%s-%u-%02x%02x%02x%02x\"", APP_VERSION, (unsigned)WEB_UI_GZ_LEN,
+             crc[3], crc[2], crc[1], crc[0]);
+    set_sec_hdrs(req);
+    httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
+    httpd_resp_set_hdr(req, "ETag", etag);
+
+    char inm[128] = {};
+    if (httpd_req_get_hdr_value_str(req, "If-None-Match", inm, sizeof(inm)) == ESP_OK && strstr(inm, etag)) {
+        httpd_resp_set_status(req, "304 Not Modified");
+        return httpd_resp_send(req, nullptr, 0);
+    }
     httpd_resp_set_type(req, "text/html; charset=utf-8");
     httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
     return httpd_resp_send(req, (const char *)WEB_UI_GZ, (ssize_t)WEB_UI_GZ_LEN);
 }
 
@@ -332,7 +439,7 @@ static esp_err_t handle_manifest(httpd_req_t *req) {
 
 static esp_err_t handle_sw(httpd_req_t *req) {
     static const char kSw[] =
-        "const C='jsd-assets-v140';"
+        "const C='jsd-assets-v" APP_VERSION "';"
         "self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['/img/solar.webp','/img/grid.webp','/img/inverter.webp','/img/house.webp','/img/battery.webp','/icon-192.png','/favicon.svg']).catch(()=>{})));});"
         "self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));"
         "self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method==='GET'&&u.origin===location.origin&&(u.pathname.startsWith('/img/')||u.pathname.startsWith('/icon-')||u.pathname==='/favicon.svg')){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok){const cl=res.clone();caches.open(C).then(c=>c.put(e.request,cl));}return res;})));}});";
@@ -376,8 +483,7 @@ static esp_err_t handle_login(httpd_req_t *req) {
     if (!check_same_origin(req) || !require_json_ct(req)) {
         return send_json(req, "{\"ok\":false,\"err\":\"forbidden\"}", "403 Forbidden");
     }
-    uint32_t now = app_millis();
-    if (s_login_lock_until_ms != 0 && (int32_t)(s_login_lock_until_ms - now) > 0) {
+    if (login_locked()) {
         return send_json(req, "{\"ok\":false,\"err\":\"rate_limited\"}", "429 Too Many Requests");
     }
 
@@ -412,10 +518,7 @@ static esp_err_t handle_login(httpd_req_t *req) {
 
     bool ok = (cfg_pass[0] == '\0') || (ct_streq(in_user, cfg_user) && ct_streq(in_pass, cfg_pass));
     if (!ok) {
-        if (++s_login_fails >= 5) {
-            s_login_lock_until_ms = now + 15000U;
-            s_login_fails = 0;
-        }
+        login_failed();
         return send_json(req, "{\"ok\":false,\"err\":\"invalid credentials\"}", "401 Unauthorized");
     }
 
@@ -463,7 +566,7 @@ static esp_err_t handle_http_404(httpd_req_t *req, httpd_err_code_t err) {
 static esp_err_t handle_metrics(httpd_req_t *req) {
     size_t len = metrics_render_prometheus(s_http_buf, sizeof(s_http_buf));
     httpd_resp_set_type(req, "text/plain; version=0.0.4; charset=utf-8");
-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    set_api_hdrs(req);
     return httpd_resp_send(req, s_http_buf, (ssize_t)len);
 }
 
@@ -480,7 +583,7 @@ static esp_err_t handle_history(httpd_req_t *req) {
         httpd_query_key_value(q, "range", range, sizeof(range));
     }
     httpd_resp_set_type(req, "application/json; charset=utf-8");
-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    set_api_hdrs(req);
     if (!metrics_stream_history_json(range, history_chunk_emit, req)) {
         return ESP_FAIL;
     }
@@ -490,7 +593,7 @@ static esp_err_t handle_history(httpd_req_t *req) {
 static esp_err_t handle_events(httpd_req_t *req) {
     if (!check_auth(req)) return ESP_OK;
     httpd_resp_set_type(req, "application/json; charset=utf-8");
-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    set_api_hdrs(req);
     if (!metrics_stream_events_json(history_chunk_emit, req)) {
         return ESP_FAIL;
     }
@@ -612,7 +715,7 @@ static esp_err_t handle_status(httpd_req_t *req) {
     if (!check_auth(req)) return ESP_OK;
     size_t len = metrics_render_status_json(s_http_buf, sizeof(s_http_buf));
     httpd_resp_set_type(req, "application/json");
-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    set_api_hdrs(req);
     return httpd_resp_send(req, s_http_buf, (ssize_t)len);
 }
 
@@ -745,20 +848,38 @@ static esp_err_t handle_post_config(httpd_req_t *req) {
     get_str("web_pass", new_cfg.web_pass, sizeof(new_cfg.web_pass), true);
     get_bool("inv_write_enabled", &new_cfg.inv_write_enabled);
     get_str("tz_posix", new_cfg.tz_posix, sizeof(new_cfg.tz_posix), false);
+
+    // get_str() truncates silently, so over-long passwords are detected on the raw JSON
+    auto too_long = [&](const char *k, size_t max_chars) -> bool {
+        const cJSON *it = cJSON_GetObjectItemCaseSensitive(root, k);
+        return cJSON_IsString(it) && it->valuestring && strlen(it->valuestring) > max_chars;
+    };
+    bool wifi_pass_long = too_long("wifi_pass", sizeof(new_cfg.wifi_pass) - 1);
+    bool ap_pass_long = too_long("ap_pass", sizeof(new_cfg.ap_pass) - 1);
+    const cJSON *jsec = cJSON_GetObjectItemCaseSensitive(root, "push_secret");
+    bool secret_given = cJSON_IsString(jsec) && jsec->valuestring && strcmp(jsec->valuestring, "__KEEP__") != 0;
     cJSON_Delete(root);
 
     // Input validation
     if (!valid_hostname(new_cfg.hostname)) {
         return send_json(req, "{\"ok\":false,\"err\":\"invalid hostname\"}", "400 Bad Request");
     }
-    if (new_cfg.ap_pass[0] != '\0' && (strlen(new_cfg.ap_pass) < 8 || strlen(new_cfg.ap_pass) > 63)) {
-        return send_json(req, "{\"ok\":false,\"err\":\"AP password must be empty or 8..63 chars\"}", "400 Bad Request");
+    if (ap_pass_long || (new_cfg.ap_pass[0] != '\0' && strlen(new_cfg.ap_pass) < 8)) {
+        return send_json(req, "{\"ok\":false,\"err\":\"AP password must be empty or 8..32 chars\"}", "400 Bad Request");
+    }
+    if (wifi_pass_long || (strcmp(old_cfg.wifi_pass, new_cfg.wifi_pass) != 0 && !valid_wifi_pass(new_cfg.wifi_pass))) {
+        return send_json(req, "{\"ok\":false,\"err\":\"Wi-Fi password must be empty, 8..63 ASCII chars or 64 hex digits\"}", "400 Bad Request");
     }
     if (!valid_mac(new_cfg.bms_mac)) {
         return send_json(req, "{\"ok\":false,\"err\":\"invalid BMS MAC format\"}", "400 Bad Request");
     }
     if (!valid_http_url(new_cfg.push_url)) {
         return send_json(req, "{\"ok\":false,\"err\":\"push_url must start with http:// or https://\"}", "400 Bad Request");
+    }
+    // Never forward a stored secret to a different server
+    if (!secret_given && old_cfg.push_secret[0] != '\0' && new_cfg.push_url[0] != '\0' &&
+        !same_url_origin(old_cfg.push_url, new_cfg.push_url)) {
+        return send_json(req, "{\"ok\":false,\"err\":\"push_url host changed: re-enter push_secret or clear it\"}", "400 Bad Request");
     }
     if (new_cfg.web_user[0] == '\0') {
         strncpy(new_cfg.web_user, "admin", sizeof(new_cfg.web_user) - 1);
@@ -784,12 +905,14 @@ static esp_err_t handle_post_config(httpd_req_t *req) {
     bool wifi_changed = (strcmp(old_cfg.wifi_ssid, new_cfg.wifi_ssid) != 0) ||
                         (strcmp(old_cfg.wifi_pass, new_cfg.wifi_pass) != 0) ||
                         (strcmp(old_cfg.hostname, new_cfg.hostname) != 0);
-    bool bms_changed = (strcmp(old_cfg.bms_mac, new_cfg.bms_mac) != 0) ||
+    bool ap_changed = (strcmp(old_cfg.ap_pass, new_cfg.ap_pass) != 0);
+    bool mac_changed = (strcmp(old_cfg.bms_mac, new_cfg.bms_mac) != 0);
+    bool bms_changed = mac_changed ||
                        (old_cfg.bms_enabled != new_cfg.bms_enabled) ||
                        (old_cfg.bms_addr_type != new_cfg.bms_addr_type) ||
                        (old_cfg.bms_mode != new_cfg.bms_mode);
 
-    if (bms_changed) jkbms_ble_apply_config();
+    if (bms_changed) jkbms_ble_apply_config(mac_changed);
     modbus_jsd_apply_config();
 
     char ck_hdr[112] = {};
@@ -808,9 +931,15 @@ static esp_err_t handle_post_config(httpd_req_t *req) {
         send_json(req, "{\"ok\":true,\"wifi_reconnecting\":true}");
         vTaskDelay(pdMS_TO_TICKS(200));
         wifi_manager_reconfigure();
+        if (ap_changed) wifi_manager_apply_ap_config();
         return ESP_OK;
     }
-    return send_json(req, "{\"ok\":true,\"wifi_reconnecting\":false}");
+    esp_err_t sent = send_json(req, "{\"ok\":true,\"wifi_reconnecting\":false}");
+    if (ap_changed) {
+        vTaskDelay(pdMS_TO_TICKS(200)); // let the reply reach a client connected through the AP
+        wifi_manager_apply_ap_config();
+    }
+    return sent;
 }
 
 static esp_err_t handle_wifi_scan(httpd_req_t *req) {
@@ -1116,7 +1245,7 @@ static esp_err_t handle_logs(httpd_req_t *req) {
     if (!check_auth(req)) return ESP_OK;
     log_buffer_read(s_http_buf, sizeof(s_http_buf));
     httpd_resp_set_type(req, "text/plain; charset=utf-8");
-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    set_api_hdrs(req);
     return httpd_resp_send(req, s_http_buf, HTTPD_RESP_USE_STRLEN);
 }
 
@@ -1140,6 +1269,7 @@ static esp_err_t handle_coredump(httpd_req_t *req) {
     if (rel_off + cd_size > part->size) cd_size = part->size - rel_off;
 
     httpd_resp_set_type(req, "application/octet-stream");
+    set_api_hdrs(req);
     httpd_resp_set_hdr(req, "Content-Disposition", "attachment; filename=\"coredump.elf\"");
     uint8_t chunk[1024];
     for (size_t off = 0; off < cd_size; off += sizeof(chunk)) {
@@ -1163,59 +1293,71 @@ static esp_err_t handle_ota_upload(httpd_req_t *req) {
     g_ota_in_progress = true;
     jkbms_ble_pause(120);
 
+    auto fail = [&](const char *json, const char *status) -> esp_err_t {
+        g_ota_in_progress = false;
+        jkbms_ble_pause(0);
+        return send_json(req, json, status);
+    };
+
     esp_ota_handle_t ota_handle = 0;
     esp_err_t err = esp_ota_begin(update_part, OTA_WITH_SEQUENTIAL_WRITES, &ota_handle);
     if (err == ESP_ERR_OTA_ROLLBACK_INVALID_STATE) {
-        g_ota_in_progress = false;
-        return send_json(req, "{\"ok\":false,\"err\":\"current slot pending verify; confirm slot first\"}", "409 Conflict");
+        return fail("{\"ok\":false,\"err\":\"current slot pending verify; confirm slot first\"}", "409 Conflict");
     }
     if (err != ESP_OK) {
-        g_ota_in_progress = false;
-        return send_json(req, "{\"ok\":false,\"err\":\"ota_begin failed\"}", "500 Internal Server Error");
+        return fail("{\"ok\":false,\"err\":\"ota_begin failed\"}", "500 Internal Server Error");
     }
 
+    // esp_app_desc_t sits right after the image header and the first segment header
+    const size_t desc_off = sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t);
     uint8_t buf[2048];
+    size_t have = 0;
     int remaining = req->content_len;
     int timeouts = 0;
     uint32_t chunks = 0;
-    bool first_chunk = true;
+    bool hdr_checked = false;
     while (remaining > 0) {
-        int to_read = remaining > (int)sizeof(buf) ? (int)sizeof(buf) : remaining;
-        int r = httpd_req_recv(req, (char *)buf, to_read);
+        int space = (int)(sizeof(buf) - have);
+        int r = httpd_req_recv(req, (char *)buf + have, remaining > space ? space : remaining);
         if (r <= 0) {
             if (r == HTTPD_SOCK_ERR_TIMEOUT && ++timeouts <= 5) continue;
             esp_ota_abort(ota_handle);
-            g_ota_in_progress = false;
-            return send_json(req, "{\"ok\":false,\"err\":\"recv timeout or aborted\"}", "400 Bad Request");
+            return fail("{\"ok\":false,\"err\":\"recv timeout or aborted\"}", "400 Bad Request");
         }
         timeouts = 0;
-        if (first_chunk) {
-            first_chunk = false;
-            if (r < 16 || buf[0] != 0xE9) {
+        have += (size_t)r;
+        remaining -= r;
+        if (!hdr_checked) {
+            esp_app_desc_t desc = {};
+            bool complete = (have >= desc_off + sizeof(desc));
+            if (buf[0] == 0xE9 && !complete && remaining > 0) continue; // accumulate the full header first
+            if (complete) memcpy(&desc, buf + desc_off, sizeof(desc));
+            if (buf[0] != 0xE9 || desc.magic_word != ESP_APP_DESC_MAGIC_WORD) {
                 esp_ota_abort(ota_handle);
-                g_ota_in_progress = false;
-                return send_json(req, "{\"ok\":false,\"err\":\"not a valid ESP32 firmware image\"}", "400 Bad Request");
+                return fail("{\"ok\":false,\"err\":\"not a valid ESP32 firmware image\"}", "400 Bad Request");
             }
+            if (strncmp(desc.project_name, esp_app_get_description()->project_name, sizeof(desc.project_name)) != 0) {
+                esp_ota_abort(ota_handle);
+                return fail("{\"ok\":false,\"err\":\"firmware belongs to a different project\"}", "400 Bad Request");
+            }
+            hdr_checked = true;
         }
-        err = esp_ota_write(ota_handle, buf, (size_t)r);
+        err = esp_ota_write(ota_handle, buf, have);
         if (err != ESP_OK) {
             esp_ota_abort(ota_handle);
-            g_ota_in_progress = false;
-            return send_json(req, "{\"ok\":false,\"err\":\"ota_write failed\"}", "500 Internal Server Error");
+            return fail("{\"ok\":false,\"err\":\"ota_write failed\"}", "500 Internal Server Error");
         }
-        remaining -= r;
+        have = 0;
         if ((++chunks & 7U) == 0U) vTaskDelay(pdMS_TO_TICKS(10));
     }
 
     err = esp_ota_end(ota_handle);
     if (err != ESP_OK) {
-        g_ota_in_progress = false;
-        return send_json(req, "{\"ok\":false,\"err\":\"image validation failed\"}", "400 Bad Request");
+        return fail("{\"ok\":false,\"err\":\"image validation failed\"}", "400 Bad Request");
     }
     err = esp_ota_set_boot_partition(update_part);
     if (err != ESP_OK) {
-        g_ota_in_progress = false;
-        return send_json(req, "{\"ok\":false,\"err\":\"set_boot_partition failed\"}", "500 Internal Server Error");
+        return fail("{\"ok\":false,\"err\":\"set_boot_partition failed\"}", "500 Internal Server Error");
     }
 
     ESP_LOGW(TAG, "OTA update written to %s, rebooting...", update_part->label);
@@ -1260,7 +1402,9 @@ static esp_err_t handle_reboot(httpd_req_t *req) {
 static esp_err_t handle_factory_reset(httpd_req_t *req) {
     if (!check_auth(req)) return ESP_OK;
     if (!check_same_origin(req)) return send_json(req, "{\"ok\":false}", "403 Forbidden");
-    config_store_factory_reset();
+    if (!config_store_factory_reset()) {
+        return send_json(req, "{\"ok\":false,\"err\":\"nvs erase failed\"}", "500 Internal Server Error");
+    }
     config_store_mark_boot_healthy();
     send_json(req, "{\"ok\":true}");
     schedule_reboot();

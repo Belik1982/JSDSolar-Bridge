@@ -15,9 +15,10 @@ static const char *NVS_NS = "jsd_cfg";
 struct RtcBootGuard {
     uint32_t magic;
     uint32_t bad_boots;
+    uint32_t safe_retries; // automatic reboots out of safe mode since last healthy normal boot
 };
 
-static constexpr uint32_t BOOT_GUARD_MAGIC = 0x4A534431U; // "JSD1"
+static constexpr uint32_t BOOT_GUARD_MAGIC = 0x4A534432U; // "JSD2"
 RTC_NOINIT_ATTR static RtcBootGuard s_boot_guard;
 
 void config_store_set_defaults(AppConfig *cfg) {
@@ -226,6 +227,11 @@ bool config_store_save_inv_snapshot(const uint16_t r4100[26], const uint16_t r41
     nvs_handle_t h;
     if (nvs_open(NVS_NS, NVS_READWRITE, &h) != ESP_OK) return false;
     uint16_t blob[51];
+    size_t len = 0;
+    if (nvs_get_blob(h, "inv_snap", nullptr, &len) == ESP_OK && len == sizeof(blob)) {
+        nvs_close(h);
+        return true; // Keep the original baseline across reboots
+    }
     memcpy(blob, r4100, 26 * sizeof(uint16_t));
     memcpy(blob + 26, r411a, 25 * sizeof(uint16_t));
     esp_err_t err = nvs_set_blob(h, "inv_snap", blob, sizeof(blob));
@@ -252,12 +258,14 @@ uint32_t config_store_record_boot(int reset_reason) {
     if (s_boot_guard.magic != BOOT_GUARD_MAGIC) {
         s_boot_guard.magic = BOOT_GUARD_MAGIC;
         s_boot_guard.bad_boots = 0;
+        s_boot_guard.safe_retries = 0;
     }
     if (reset_reason == ESP_RST_PANIC || reset_reason == ESP_RST_INT_WDT ||
         reset_reason == ESP_RST_TASK_WDT || reset_reason == ESP_RST_WDT) {
         s_boot_guard.bad_boots++;
     } else if (reset_reason == ESP_RST_POWERON) {
         s_boot_guard.bad_boots = 0;
+        s_boot_guard.safe_retries = 0;
     }
     return s_boot_guard.bad_boots;
 }
@@ -265,6 +273,17 @@ uint32_t config_store_record_boot(int reset_reason) {
 void config_store_mark_boot_healthy(void) {
     s_boot_guard.magic = BOOT_GUARD_MAGIC;
     s_boot_guard.bad_boots = 0;
+}
+
+bool config_store_take_safe_retry(uint32_t max_retries) {
+    if (s_boot_guard.safe_retries >= max_retries) return false;
+    s_boot_guard.safe_retries++;
+    s_boot_guard.bad_boots = 0; // next boot runs in normal mode
+    return true;
+}
+
+void config_store_clear_safe_retries(void) {
+    s_boot_guard.safe_retries = 0;
 }
 
 bool config_store_handle_pwr_cycle(int reset_reason, AppConfig *cfg) {

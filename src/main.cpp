@@ -21,6 +21,11 @@
 
 static const char *TAG = "main";
 
+static constexpr uint32_t SAFE_MODE_REBOOT_S    = 720; // 12 min
+static constexpr uint32_t SAFE_MODE_MAX_RETRIES = 3;
+static constexpr uint32_t OTA_MIN_FREE_HEAP     = 25000;
+static constexpr size_t   OTA_MIN_FREE_BLOCK    = 10240; // fits one 8 KB mbedTLS input buffer
+
 AppConfig        g_cfg;
 InverterState    g_inv;
 InverterSettings g_inv_cfg;
@@ -124,6 +129,7 @@ extern "C" void app_main(void) {
 
     esp_task_wdt_add(nullptr);
     bool boot_marked_healthy = false;
+    bool safe_retry_armed = safe_mode;
 
     while (true) {
         esp_task_wdt_reset();
@@ -156,19 +162,33 @@ extern "C" void app_main(void) {
 
         if (!boot_marked_healthy && up_s >= 180) {
             config_store_mark_boot_healthy();
+            if (!safe_mode) config_store_clear_safe_retries();
             boot_marked_healthy = true;
             ESP_LOGI(TAG, "Boot marked healthy after 180s");
         }
 
+        if (safe_retry_armed && up_s >= SAFE_MODE_REBOOT_S && !g_ota_in_progress) {
+            safe_retry_armed = false;
+            if (config_store_take_safe_retry(SAFE_MODE_MAX_RETRIES)) {
+                ESP_LOGW(TAG, "Safe mode: automatic reboot into normal mode");
+                vTaskDelay(pdMS_TO_TICKS(500));
+                esp_restart();
+            }
+            ESP_LOGE(TAG, "Safe mode: %lu automatic retries exhausted, waiting for manual reboot",
+                     (unsigned long)SAFE_MODE_MAX_RETRIES);
+        }
+
         // Delayed Anti-Brick OTA confirmation: requires 45s uptime, web server, healthy heap,
         // and STA connection (or AP if no Wi-Fi SSID configured yet).
+        // Uses current heap: min_free_heap never recovers from a single transient dip.
         bool net_healthy = has_ssid ? wifi_ok : ap_ok;
-        if (pending && up_s >= 45 && net_healthy && web_up && mheap > 25000) {
+        if (pending && up_s >= 45 && net_healthy && web_up && fheap > OTA_MIN_FREE_HEAP &&
+            heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) > OTA_MIN_FREE_BLOCK) {
             if (esp_ota_mark_app_valid_cancel_rollback() == ESP_OK) {
                 app_state_lock();
                 g_sys.ota_pending_verify = false;
                 app_state_unlock();
-                ESP_LOGI(TAG, "OTA image passed health-check and marked VALID (min_heap=%lu)", (unsigned long)mheap);
+                ESP_LOGI(TAG, "OTA image passed health-check and marked VALID (free_heap=%lu)", (unsigned long)fheap);
             }
         } else if (pending && up_s >= 300) {
             ESP_LOGE(TAG, "OTA image failed to reach healthy state within 300s, rolling back!");

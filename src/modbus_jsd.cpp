@@ -652,6 +652,8 @@ static uint16_t get_cfg_reg_val(const InverterSettings *cfg, uint16_t addr) {
 
 static bool bms_cfg_is_usable(const InverterState *inv, const JkBmsState *bms) {
     if (!bms || !bms->cfg.valid || bms->cfg.cfg_cells < 4 || bms->cfg.cfg_cells > 24) return false;
+    // Same 30 min threshold as the "stale" flag in the JSON API; jkbms_ble re-requests settings every 10 min
+    if ((uint32_t)(app_millis() - bms->cfg.last_rx_ms) > 1800000U) return false;
     uint8_t n = bms->cfg.cfg_cells;
     if (bms->cell_count > 0 && bms->cell_count != n) return false;
     if (inv && inv->online && inv->bat_v > 10.0f) {
@@ -1155,22 +1157,29 @@ int modbus_jsd_enqueue_write(const char *key, uint16_t raw, uint32_t *out_req_id
         return ret_err(429, "Daily write limit (50/24h) reached");
     }
 
+    // Reserve the slot here, send after leaving the critical section
+    uint32_t prev_wr_ms = s_last_wr_ms;
+    uint32_t new_req_id = s_next_req_id++;
+    s_last_wr_ms = now_ms;
+    s_hr_wr_s[s_hr_wr_cnt++] = now_s;
+    s_day_wr_s[s_day_wr_cnt++] = now_s;
+    portEXIT_CRITICAL(&s_wr_spin);
+
     InvWriteReq req = {};
-    req.req_id = s_next_req_id;
+    req.req_id = new_req_id;
     req.addr = sp->addr;
     req.raw = raw;
     strncpy(req.key, sp->key, sizeof(req.key) - 1);
 
     if (xQueueSend(s_write_q, &req, 0) != pdTRUE) {
+        // Roll back: the 2s limit above keeps other callers from reserving in between
+        portENTER_CRITICAL(&s_wr_spin);
+        s_last_wr_ms = prev_wr_ms;
+        if (s_hr_wr_cnt > 0) s_hr_wr_cnt--;
+        if (s_day_wr_cnt > 0) s_day_wr_cnt--;
         portEXIT_CRITICAL(&s_wr_spin);
         return ret_err(409, "Another inverter write is already pending");
     }
-
-    s_next_req_id++;
-    s_last_wr_ms = now_ms;
-    s_hr_wr_s[s_hr_wr_cnt++] = now_s;
-    s_day_wr_s[s_day_wr_cnt++] = now_s;
-    portEXIT_CRITICAL(&s_wr_spin);
 
     app_state_lock();
     g_inv_cfg.last_write.req_id = req.req_id;
