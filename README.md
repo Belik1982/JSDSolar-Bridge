@@ -1,6 +1,6 @@
 # JSDSolar-Bridge
 
-[![Release](https://img.shields.io/badge/release-v1.5.6-blue)](https://github.com/Belik1982/JSDSolar-Bridge/releases/tag/v1.5.6)
+[![Release](https://img.shields.io/badge/release-v1.6.0-blue)](https://github.com/Belik1982/JSDSolar-Bridge/releases/tag/v1.6.0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](#license)
 [![Platform: ESP32-S3](https://img.shields.io/badge/platform-ESP32--S3-red)](docs/hardware-pinout.md)
 [![Framework: ESP-IDF / PlatformIO](https://img.shields.io/badge/framework-ESP--IDF%20%2F%20PlatformIO-orange)](platformio.ini)
@@ -124,7 +124,7 @@ Continue only if Secure Boot and Flash Encryption are disabled and both dumps ar
 
 ### 2a. Flash a prebuilt release
 
-Download these files from the [v1.5.6 release](https://github.com/Belik1982/JSDSolar-Bridge/releases/tag/v1.5.6):
+Download these files from the [v1.6.0 release](https://github.com/Belik1982/JSDSolar-Bridge/releases/tag/v1.6.0):
 
 | File | Offset |
 |---|---|

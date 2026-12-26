@@ -1,6 +1,6 @@
 # JSDSolar-Bridge
 
-[![Релиз](https://img.shields.io/badge/release-v1.5.6-blue)](https://github.com/Belik1982/JSDSolar-Bridge/releases/tag/v1.5.6)
+[![Релиз](https://img.shields.io/badge/release-v1.6.0-blue)](https://github.com/Belik1982/JSDSolar-Bridge/releases/tag/v1.6.0)
 [![Лицензия: MIT](https://img.shields.io/badge/license-MIT-green)](#лицензия)
 [![Платформа: ESP32-S3](https://img.shields.io/badge/platform-ESP32--S3-red)](docs/hardware-pinout.md)
 [![Фреймворк: ESP-IDF / PlatformIO](https://img.shields.io/badge/framework-ESP--IDF%20%2F%20PlatformIO-orange)](platformio.ini)
@@ -124,7 +124,7 @@ esptool.py --chip esp32s3 --port <PORT> --baud 460800 read_flash 0x0 0x400000 fa
 
 ### 2a. Прошейте готовый релиз
 
-Скачайте файлы со страницы [релиза v1.5.6](https://github.com/Belik1982/JSDSolar-Bridge/releases/tag/v1.5.6):
+Скачайте файлы со страницы [релиза v1.6.0](https://github.com/Belik1982/JSDSolar-Bridge/releases/tag/v1.6.0):
 
 | Файл | Смещение |
 |---|---|
