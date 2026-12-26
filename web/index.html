@@ -3447,7 +3447,7 @@ function syncTzPreset(){
   sel.value=m?cur:'__custom__';
 }
 // Secrets are never placed into the inputs: an empty field means "keep", erasing needs the checkbox
-const PASS_F={c_wpass:'has_wifi_pass',c_appass:'has_ap_pass',c_push_sec:'has_push_secret',c_web_pass:'has_web_pass'};
+const PASS_F=Object.fromEntries([['c_wpass','has_wifi_pass'],['c_appass','has_ap_pass'],['c_push_sec','has_push_secret'],['c_web_pass','has_web_pass']]);
 function setPassPh(){
   Object.keys(PASS_F).forEach(id=>{
     const el=$(id),ck=$(id+'_clr'),has=!!cfgHas[id];
