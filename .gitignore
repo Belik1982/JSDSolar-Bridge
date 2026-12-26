@@ -1,0 +1,27 @@
+# Local backups & secrets (NEVER commit!)
+backups/
+secrets*
+*.local.*
+
+# PlatformIO / ESP-IDF build artifacts
+.pio/
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+sdkconfig.*
+!sdkconfig.defaults
+*.bin
+*.elf
+*.map
+
+# Generated headers
+src/web_ui_gz.h
+
+# IDE / OS
+.vscode/.browse.c_cpp.db*
+.vscode/ipch/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

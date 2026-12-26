@@ -1,0 +1,32 @@
+idf_component_register(
+    SRCS
+        "main.cpp"
+        "log_buffer.cpp"
+        "config_store.cpp"
+        "wifi_manager.cpp"
+        "modbus_jsd.cpp"
+        "jkbms_ble.cpp"
+        "metrics.cpp"
+        "web_server.cpp"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        nvs_flash
+        esp_wifi
+        esp_netif
+        esp_event
+        esp_http_server
+        esp_http_client
+        esp-tls
+        mbedtls
+        app_update
+        bt
+        driver
+        esp_timer
+        espcoredump
+        lwip
+        esp_system
+        json
+)
+
+target_compile_options(${COMPONENT_LIB} PRIVATE -std=gnu++17 -Wall -Wextra -Wno-missing-field-initializers)
