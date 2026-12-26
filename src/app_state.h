@@ -6,7 +6,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 
-#define APP_VERSION "1.5.6"
+#define APP_VERSION "1.6.0"
 #define APP_NAME    "JSDSolar-Bridge"
 
 #define MAX_BMS_CELLS       24
