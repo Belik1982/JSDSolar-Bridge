@@ -21,6 +21,7 @@
   --card-bg:linear-gradient(180deg,rgba(20,30,50,.88),rgba(12,18,32,.95));
   --node-bg:rgba(14,22,38,.86);--bd:#223047;--bd-hi:#3a5278;--tx:#f1f5f9;--mut:#8fa3bf;
   --pv:#f59e0b;--grid:#6ac9ff;--load:#b19aff;--bat:#80cc4d;--warn:#f59e0b;--bad:#ef4444;--acc:#38bdf8;--ok:#4ade80;
+  --s-pv:#f59e0b;--s-load:#b19aff;--s-grid:#6ac9ff;--s-bat:#80cc4d;--s-soc:#2dd4bf;--s-batv:#60a5fa;--s-delta:#fb7185;--s-tinv:#fdba74;
   --pipe:#1c283d;--sh:0 12px 30px rgba(0,0,0,.32);--r:15px
 }
 html[data-theme="light"]{
@@ -28,7 +29,8 @@ html[data-theme="light"]{
   --hdr:rgba(255,250,244,.9);--nav:rgba(252,246,238,.94);--surf:#f6f0e6;--surf2:#efe7da;
   --card-bg:linear-gradient(180deg,rgba(255,255,255,.97),rgba(252,248,242,.96));
   --node-bg:rgba(255,255,255,.92);--bd:#e2dbd0;--bd-hi:#c4b8a6;--tx:#162033;--mut:#5f6d82;
-  --pv:#d97706;--grid:#087fb5;--load:#8350b8;--bat:#258544;--warn:#d97706;--bad:#dc2626;--acc:#0284c7;--ok:#16a34a;
+  --pv:#d97706;--grid:#087fb5;--load:#8350b8;--bat:#258544;--warn:#9f5600;--bad:#c81e1e;--acc:#0272ad;--ok:#137536;
+  --s-pv:#8a5a00;--s-load:#7a3fb0;--s-grid:#0369a1;--s-bat:#1f7a3a;--s-soc:#0f6b66;--s-batv:#1d4ed8;--s-delta:#be123c;--s-tinv:#a8380f;
   --pipe:#dfd6c8;--sh:0 8px 24px rgba(34,26,14,.07)
 }
 *{box-sizing:border-box}
@@ -45,7 +47,7 @@ html[data-bg="grid"] #bg_fx::before{content:"";position:absolute;inset:0;backgro
 @keyframes cabDrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(8vw,6vh) scale(1.16)}}
 @keyframes cabStars{from{transform:translate3d(0,0,0)}to{transform:translate3d(-210px,-190px,0)}}
 
-header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--hdr);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:25}
+header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left));background:var(--hdr);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:25}
 .brand{font-weight:800;font-size:15px;display:flex;align-items:center;gap:7px;letter-spacing:-.01em}
 .brand svg{width:22px;height:22px;flex:none}
 .hdr-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -73,10 +75,10 @@ nav button.active{color:var(--tx);background:var(--surf2);border-color:var(--bd-
 @media(max-width:640px){
   nav{display:none}
   .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--hdr);backdrop-filter:blur(12px);border-top:1px solid var(--bd);padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
-  .bnav button{background:transparent;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;padding:4px 2px;position:relative;cursor:pointer}
+  .bnav button{background:transparent;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:46px;font-size:11px;font-weight:600;padding:4px 2px;position:relative;cursor:pointer}
   .bnav button svg{width:19px;height:19px}
   .bnav button.active{color:var(--acc)}
-  .bnav .tbadge{position:absolute;top:1px;right:14%;margin:0;font-size:9.5px;line-height:14px;min-width:14px;padding:0 4px}
+  .bnav .tbadge{position:absolute;top:1px;right:14%;margin:0;font-size:11px;line-height:15px;min-width:14px;padding:0 4px}
 }
 
 main{max-width:1260px;margin:0 auto;padding:15px}
@@ -102,7 +104,7 @@ main{max-width:1260px;margin:0 auto;padding:15px}
 html[data-theme="light"] .kpi-bg{opacity:.24}
 .kpi-val{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0 4px;position:relative;z-index:2}
 .kpi-sub{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;position:relative;z-index:2}
-.peak-b{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--surf2);border:1px solid var(--bd);color:var(--tx);text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.peak-b{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--surf2);border:1px solid var(--bd);color:var(--tx);text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 .kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--bd);font-size:13px}
 .kv:last-child{border-bottom:none}
@@ -127,6 +129,7 @@ html[data-theme="light"] .kpi-bg{opacity:.24}
 /* Isometric Energy Flow Stage */
 .flow-stage{position:relative;width:100%;max-width:900px;aspect-ratio:760/520;margin:0 auto;user-select:none}
 .flow-conduits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.pipe-bg,.pipe-glow,.snake,.ibyp-bg,.ibyp-glow,.ibyp-line{vector-effect:non-scaling-stroke}
 .pipe-bg{fill:none;stroke:var(--pipe);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 .pipe-glow{fill:none;stroke-width:13;stroke-linecap:round;opacity:0;transition:opacity .3s}
 .pipe-glow.active{opacity:.19}
@@ -137,10 +140,9 @@ html[data-theme="light"] .kpi-bg{opacity:.24}
 .snake.load,.pipe-glow.load{stroke:var(--load)}
 .snake.byp,.pipe-glow.byp{stroke:var(--grid)}
 .snake.bat,.pipe-glow.bat{stroke:var(--bat)}
-.spd1{opacity:.95;animation:snkF 1.9s linear infinite}
-.spd2{opacity:.98;animation:snkF 1.05s linear infinite}
-.spd3{opacity:1;animation:snkF .55s linear infinite}
-.rev.spd1,.rev.spd2,.rev.spd3{animation-name:snkR}
+/* Base period is 1s; flowRate() scales playbackRate smoothly with power */
+.snake.run,.ibyp-line.run{opacity:.97;animation:snkF 1s linear infinite}
+.snake.rev.run{animation-name:snkR}
 @keyframes snkF{from{stroke-dashoffset:42}to{stroke-dashoffset:0}}
 @keyframes snkR{from{stroke-dashoffset:0}to{stroke-dashoffset:42}}
 
@@ -149,13 +151,10 @@ html[data-theme="light"] .kpi-bg{opacity:.24}
 .fn-inv .inv-top,.fn-inv .inv-led,.fn-inv .inv-mid,.fn-inv .inv-foot{position:relative;z-index:1}
 .ibyp-bg{fill:none;stroke:var(--pipe);stroke-width:5}
 .ibyp-glow{fill:none;stroke:var(--grid);stroke-width:12;opacity:.22}
-.ibyp-line{fill:none;stroke:var(--grid);stroke-width:4;stroke-linecap:round;stroke-dasharray:20 14;opacity:0}
+.ibyp-line{fill:none;stroke:var(--grid);stroke-width:4;stroke-linecap:round;stroke-dasharray:26 16;opacity:0}
 .ibyp-line.idle{opacity:.45;stroke-width:2.2;stroke-dasharray:5 6;animation:none}
-.ibyp-line.spd1{opacity:.95;animation:snkF 1.9s linear infinite}
-.ibyp-line.spd2{opacity:.98;animation:snkF 1.05s linear infinite}
-.ibyp-line.spd3{opacity:1;animation:snkF .55s linear infinite}
 .ibyp-port{fill:var(--surf);stroke:var(--grid);stroke-width:2}
-.inv-byp-bar{display:none;align-items:center;justify-content:center;gap:5px;padding:2px 8px;border-radius:99px;background:var(--surf);border:1px solid var(--grid);color:var(--grid);font-size:10px;font-weight:800;letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 2px 8px rgba(8,127,181,.15)}
+.inv-byp-bar{display:none;align-items:center;justify-content:center;gap:5px;padding:2px 8px;border-radius:99px;background:var(--surf);border:1px solid var(--grid);color:var(--grid);font-size:11px;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 2px 8px rgba(8,127,181,.15)}
 .fn-inv.byp-on .inv-byp-bar{display:inline-flex}
 .ibyp-sw{display:inline-block;width:14px;height:7px;position:relative}
 .ibyp-sw::before,.ibyp-sw::after{content:"";position:absolute;top:1.5px;width:4px;height:4px;border-radius:50%;background:var(--grid)}
@@ -179,9 +178,9 @@ html[data-theme="light"] .kpi-bg{opacity:.24}
 .fn-inv .fn-ico img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .fn-meta{min-width:0;flex:1}
 .fn-pv .fn-meta,.fn-bat .fn-meta{flex:0 1 auto;text-align:left}
-.fn-ttl{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fn-ttl{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fn-pwr{font-size:clamp(15px,2.4vw,22px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;margin:1px 0;white-space:nowrap}
-.fn-sub{font-size:clamp(9.5px,1.4vw,11.5px);color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fn-sub{font-size:clamp(11px,1.4vw,12px);color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Node Live Overlays */
 .solar-shine{position:absolute;inset:2px;border-radius:10px;overflow:hidden;pointer-events:none;opacity:0}
@@ -205,12 +204,12 @@ html[data-theme="light"] .kpi-bg{opacity:.24}
 .fan1 .fan-blades{animation:spin 2.4s linear infinite}
 .fan2 .fan-blades{animation:spin 1.1s linear infinite}
 .fan3 .fan-blades{animation:spin .45s linear infinite}
-.inv-foot{width:100%;display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10.5px;color:var(--mut)}
-.loss-pill{font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--surf);border:1px solid var(--bd);color:var(--tx);white-space:nowrap}
+.inv-foot{width:100%;display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;color:var(--mut)}
+.loss-pill{font-size:11px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--surf);border:1px solid var(--bd);color:var(--tx);white-space:nowrap}
 
-.bat-mini{position:relative;width:28px;height:64px;border-radius:6px;border:1.5px solid var(--bd-hi);background:var(--surf);overflow:hidden;flex:none}
+.bat-mini{position:relative;width:34px;height:64px;border-radius:6px;border:1.5px solid var(--bd-hi);background:var(--surf);overflow:hidden;flex:none}
 .bat-mini-fill{position:absolute;left:0;right:0;bottom:0;height:0%;transition:height .5s ease,background .4s;background:var(--bat)}
-.bat-mini-txt{position:relative;z-index:2;height:100%;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.bat-mini-txt{position:relative;z-index:2;height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .bat-bal-spark{position:absolute;top:6px;right:8px;width:18px;height:18px;border-radius:50%;background:rgba(56,189,248,.16);border:1px solid var(--acc);display:none;align-items:center;justify-content:center;font-size:11px;color:var(--acc)}
 .bat-bal .bat-bal-spark{display:flex;animation:pulseOp 1.3s ease-in-out infinite}
 
@@ -221,12 +220,13 @@ html[data-theme="light"] .kpi-bg{opacity:.24}
 .flow-stage.no-pv .fn-bat{top:68.5%;height:29.5%}
 
 @media(max-width:640px){
-  .flow-stage{aspect-ratio:360/460}
-  .flow-stage.no-pv{aspect-ratio:360/345}
+  .flow-stage{aspect-ratio:360/500}
+  .flow-stage.no-pv{aspect-ratio:360/380}
+  .pipe-bg{stroke-width:4.5}.pipe-glow{stroke-width:10}.snake{stroke-width:3.6}
   .fnode{padding:5px 6px;gap:6px;border-radius:12px}
   .fn-pv{left:3%;top:1%;width:94%;height:21%;justify-content:center;gap:14px;padding:6px 12px}
   .fn-grid{left:0;top:28%;width:25.5%;height:40%;padding:5px 3px;gap:2px}
-  .fn-inv{left:33%;top:28%;width:34%;height:40%;padding:5px 5px;gap:2px}
+  .fn-inv{left:31.5%;top:28%;width:37%;height:40%;padding:5px 5px;gap:2px}
   .fn-house{left:74.5%;top:28%;width:25.5%;height:40%;padding:5px 3px;gap:2px}
   .fn-bat{left:3%;top:76.5%;width:94%;height:22%;justify-content:center;gap:12px;padding:6px 12px}
   .flow-stage.no-pv .fn-grid,.flow-stage.no-pv .fn-house{top:5.5%;height:48.5%}
@@ -234,22 +234,19 @@ html[data-theme="light"] .kpi-bg{opacity:.24}
   .fn-pv .fn-ico,.fn-bat .fn-ico{max-width:90px}
   .inv-mid{flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:3px}
   .fn-inv .fn-ico{flex:1 1 0;width:100%;height:auto;max-height:46px;max-width:100%}
-  .inv-byp-bar{font-size:8.2px;padding:1px 5px;gap:3px}
+  .inv-byp-bar{padding:1px 6px;letter-spacing:0;margin:0 -6px}
+  .inv-byp-bar .ibyp-sw,.fn-inv .m-hide,.fn-inv.byp-on #n_inv_mod{display:none}
   .inv-byp-track{height:20px}
-  .inv-row{gap:4px}
-  .inv-fan-box{width:22px;height:22px}.inv-fan-box svg{width:18px;height:18px}
+  .inv-fan-box{position:absolute;top:0;right:0;width:24px;height:24px}.inv-fan-box svg{width:19px;height:19px}
   .inv-lcd{flex:1 1 auto;width:auto;min-width:0;padding:2px 4px}
-  .fn-ttl{font-size:9px}
-  .fn-grid .fn-ttl,.fn-house .fn-ttl{font-size:8px;letter-spacing:.01em}
+  .fn-ttl{letter-spacing:0}
   .fn-pwr{font-size:16px}
   .fn-grid .fn-pwr,.fn-house .fn-pwr{font-size:14.5px}
-  .fn-sub{font-size:9px;max-width:100%;line-height:1.15}
-  .fn-grid .fn-sub,.fn-house .fn-sub{white-space:normal;word-break:break-word}
-  .inv-st{font-size:8.8px}
-  .inv-lcd .fn-sub{font-size:7.8px}
-  .inv-foot{font-size:8.2px}
+  .fn-sub{max-width:100%;line-height:1.15}
+  .fn-grid .fn-sub,.fn-house .fn-sub,.inv-st,.inv-lcd .fn-sub{white-space:normal;word-break:break-word;line-height:1.15}
+  .inv-foot{flex-wrap:wrap;justify-content:center;gap:0 6px;line-height:1.15;text-align:center}
   .loss-pill{display:none!important}
-  .bat-mini{width:23px;height:56px}.bat-mini-txt{font-size:8.5px}
+  .bat-mini{width:33px;height:56px}
 }
 
 /* Rolling Odometer Digits */
@@ -285,7 +282,13 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 
 .cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:12px}
 .cell{background:var(--surf);border:1.5px solid var(--bd);border-radius:11px;padding:10px;display:flex;gap:10px;align-items:center;transition:border-color .25s}
-.cell.min{border-color:var(--warn)}.cell.max{border-color:var(--acc)}
+.cell.min{border-color:var(--warn);background:linear-gradient(rgba(245,158,11,.1),rgba(245,158,11,.1)),var(--surf)}
+.cell.max{border-color:var(--acc);background:linear-gradient(rgba(56,189,248,.1),rgba(56,189,248,.1)),var(--surf)}
+.cell.min .cv{color:var(--warn)}.cell.max .cv{color:var(--acc)}
+.cdev{display:none;position:relative;height:7px;margin-top:5px;border-radius:99px;background:var(--surf2);border:1px solid var(--bd)}
+.cells.dev .cdev{display:block}
+.cdev::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mut)}
+.cdev>i{position:absolute;top:0;bottom:0;border-radius:99px;transition:left .4s,width .4s}
 .cell.bal{animation:pulseCell 1.5s ease-in-out infinite}
 .cbat{width:24px;height:56px;border:1.5px solid var(--bd-hi);border-radius:4px;padding:2px;display:flex;align-items:flex-end;position:relative;flex:none;background:var(--surf2);margin-top:4px}
 .cbat::before,.cbat::after{content:"";position:absolute;top:-5px;width:5px;height:4px;background:#94a3b8;border-radius:2px 2px 0 0}
@@ -301,7 +304,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 /* BLE 8-Stage Diagnostics */
 .diag-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin:8px 0}
 .dstep{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--surf);font-size:11.5px;color:var(--mut)}
-.dstep i{width:17px;height:17px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:800;flex:none;background:var(--surf2);border:1px solid var(--bd)}
+.dstep i{width:17px;height:17px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;flex:none;background:var(--surf2);border:1px solid var(--bd)}
 .dstep.done{color:var(--tx);border-color:rgba(74,222,128,.35)}.dstep.done i{background:rgba(22,163,74,.2);color:var(--ok);border-color:var(--ok)}
 .dstep.cur{color:var(--acc);border-color:var(--acc)}.dstep.cur i{background:rgba(56,189,248,.18);color:var(--acc);border-color:var(--acc)}
 .dstep.fail{color:var(--bad);border-color:var(--bad)}.dstep.fail i{background:rgba(239,68,68,.18);color:var(--bad);border-color:var(--bad)}
@@ -312,7 +315,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 .chip{padding:3px 9px;border-radius:99px;border:1px solid var(--bd);background:var(--surf);color:var(--mut);font-size:11px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .chip .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
 .chip.active{color:var(--tx);border-color:var(--sc,var(--acc));background:var(--surf2)}
-.canvas-box{position:relative;height:250px;background:var(--surf);border:1px solid var(--bd);border-radius:10px;overflow:hidden;touch-action:none;cursor:crosshair}
+.canvas-box{position:relative;height:250px;background:var(--surf);border:1px solid var(--bd);border-radius:10px;overflow:hidden;touch-action:pan-y;cursor:crosshair}
 .canvas-box canvas{width:100%;height:100%;display:block}
 .chart-tip{position:absolute;top:10px;pointer-events:none;display:none;background:var(--hdr);backdrop-filter:blur(6px);border:1px solid var(--acc);border-radius:8px;padding:6px 9px;font-size:11px;line-height:1.4;color:var(--tx);white-space:nowrap;box-shadow:var(--sh);z-index:5;font-variant-numeric:tabular-nums}
 
@@ -325,12 +328,12 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;margin-bottom:10px}
 label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
 input,select{width:100%;padding:8px 10px;background:var(--surf);color:var(--tx);border:1px solid var(--bd);border-radius:7px;font-size:13px}
-input:focus,select:focus{outline:none;border-color:var(--acc)}
+input:focus,select:focus{border-color:var(--acc)}
 input[type=checkbox]{width:auto;margin-right:7px;vertical-align:middle}
 .chk{display:flex;align-items:center;gap:5px;padding-top:20px;font-size:13px}.chk label{margin:0;display:flex;align-items:center}
 .kvl{display:inline-flex;align-items:center;gap:5px;min-width:0}
 .lbl{display:flex;align-items:center;gap:5px;margin-bottom:4px}.lbl label{margin-bottom:0}
-.hq{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--bd-hi);background:rgba(56,189,248,.1);color:var(--acc);font-size:10.5px;font-weight:700;line-height:1;padding:0;cursor:pointer;flex:none;transition:.15s}
+.hq{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--bd-hi);background:rgba(56,189,248,.1);color:var(--acc);font-size:11px;font-weight:700;line-height:1;padding:0;cursor:pointer;flex:none;transition:.15s}
 .hq:hover,.hq[aria-expanded="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
 .slock{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;border:1px solid var(--bd);background:var(--surf2);color:var(--warn);font-size:12px;padding:0;cursor:pointer;flex:none}
 .slock:hover{border-color:var(--warn)}
@@ -338,8 +341,9 @@ input[type=checkbox]{width:auto;margin-right:7px;vertical-align:middle}
 .srch-wrap input{max-width:340px}
 .ev-list{display:flex;flex-direction:column;gap:7px;max-height:58vh;overflow:auto}
 .ev-item{padding:8px 10px;border-radius:9px;border:1px solid var(--bd);border-left:3px solid var(--acc);background:var(--surf);font-size:12.5px}
-.ev-item.s1{border-left-color:var(--warn)}.ev-item.s2{border-left-color:var(--bad)}
-.ev-top{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mut);margin-bottom:2px;font-variant-numeric:tabular-nums}
+.ev-item.warn{border-left-color:var(--warn)}.ev-item.err{border-left-color:var(--bad);background:rgba(239,68,68,.08)}
+.ev-t{font-size:11px;color:var(--mut);margin-bottom:2px;font-variant-numeric:tabular-nums}
+.empty{padding:14px 4px;color:var(--mut);text-align:center}
 .sched-rows{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .sched-row{display:grid;grid-template-columns:auto 92px 92px 1fr 1fr 78px;gap:7px;align-items:center;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--surf)}
 .sched-row input,.sched-row select{padding:5px 7px;font-size:12px}
@@ -351,7 +355,7 @@ input[type=checkbox]{width:auto;margin-right:7px;vertical-align:middle}
 .tip{position:fixed;z-index:220;max-width:305px;padding:10px 12px;border-radius:10px;background:var(--hdr);backdrop-filter:blur(10px);border:1px solid var(--acc);color:var(--tx);font-size:12.5px;line-height:1.45;box-shadow:0 12px 32px rgba(0,0,0,.45);display:none}
 .tip.show{display:block}
 .tip-h{font-weight:700;color:var(--acc);margin-bottom:4px;font-size:12px}
-.btn{background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:13px;transition:.15s}
+.btn{background:#15803d;color:#fff;border:none;padding:8px 14px;border-radius:7px;cursor:pointer;font-weight:600;font-size:13px;transition:.15s}
 .btn:hover{filter:brightness(1.08)}
 .btn.sec{background:var(--surf2);border:1px solid var(--bd);color:var(--tx)}
 .btn.warn{background:#b45309;color:#fff}.btn.bad{background:#dc2626;color:#fff}
@@ -364,7 +368,7 @@ input[type=checkbox]{width:auto;margin-right:7px;vertical-align:middle}
 .note.warn{border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.12)}
 .note.ok{border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.12)}
 .note.bad{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.13)}
-.tbadge{display:inline-block;min-width:16px;padding:0 5px;margin-left:5px;border-radius:99px;font-size:10.5px;font-weight:700;line-height:16px;text-align:center;background:#dc2626;color:#fff}
+.tbadge{display:inline-block;min-width:16px;padding:0 5px;margin-left:5px;border-radius:99px;font-size:11px;font-weight:700;line-height:16px;text-align:center;background:#dc2626;color:#fff}
 .tbadge.warn{background:#d97706;color:#0f172a}
 .kv.iss-err{border-left:3px solid var(--bad);padding-left:8px;background:rgba(239,68,68,.08);border-radius:4px}
 .kv.iss-warn{border-left:3px solid var(--warn);padding-left:8px;background:rgba(245,158,11,.08);border-radius:4px}
@@ -376,7 +380,7 @@ input[type=checkbox]{width:auto;margin-right:7px;vertical-align:middle}
 .aud-item{padding:8px 10px;margin-top:6px;border-radius:7px;background:var(--surf);border-left:3px solid var(--warn)}
 .aud-item.err{border-left-color:var(--bad)}
 .aud-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px;font-weight:700;font-size:12.5px}
-.aud-tag{font-size:10.5px;padding:1px 6px;border-radius:4px;font-weight:700;background:#d97706;color:#0f172a}
+.aud-tag{font-size:11px;padding:1px 6px;border-radius:4px;font-weight:700;background:#d97706;color:#0f172a}
 .aud-tag.err{background:#dc2626;color:#fff}
 .aud-why{font-size:12.5px;line-height:1.45}
 .aud-act{font-size:12.5px;line-height:1.45;margin-top:4px;color:var(--ok);font-weight:600}
@@ -393,14 +397,14 @@ pre{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:
 .pwa-code{background:var(--surf);border:1px solid var(--bd);border-radius:7px;padding:6px 8px;font-family:monospace;font-size:11.5px;color:var(--acc);word-break:break-all;margin-top:4px;user-select:all}
 
 @media(max-width:640px){
-  header{padding:7px 10px;gap:5px}
+  header{padding:calc(7px + env(safe-area-inset-top)) 10px 7px;gap:5px}
   .hdr-r{width:100%;gap:5px}
   .pills{width:100%;gap:4px}
-  .pill{font-size:10px;padding:2px 6px}
+  .pill{padding:2px 6px}
   .hdr-acts{width:100%;gap:4px}
   .hdr-acts .ibtn{padding:3px 6px;font-size:11.5px}
-  .hdr-acts .lang button{padding:2.5px 5px;font-size:10px}
-  .hdr-acts .btn.sm{padding:3px 7px!important;font-size:10.5px!important}
+  .hdr-acts .lang button{padding:2.5px 5px}
+  .hdr-acts .btn.sm{padding:3px 7px!important}
   .hdr-acts .lang{margin-left:auto}
   main{padding:10px 8px calc(74px + env(safe-area-inset-bottom))}
   .card{padding:11px 10px}
@@ -413,6 +417,43 @@ pre{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:
 }
 @media(max-width:480px){.kv{flex-wrap:wrap;gap:6px}}
 .dbg-raw{outline:2px dashed #ef4444!important}
+
+/* Toasts, Confirm Dialog, Offline Banner & Accessibility */
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input:focus-visible,select:focus-visible{outline-offset:0}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));z-index:400;display:flex;flex-direction:column;gap:8px;width:min(92vw,440px);pointer-events:none}
+.toast{pointer-events:auto;cursor:pointer;padding:11px 14px;border-radius:11px;background:var(--surf2);color:var(--tx);border:1px solid var(--bd-hi);border-left:4px solid var(--acc);box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13.5px;line-height:1.4;white-space:pre-line;animation:toastIn .22s ease-out}
+.toast.ok{border-left-color:var(--ok)}.toast.warn{border-left-color:var(--warn)}.toast.bad{border-left-color:var(--bad)}
+@keyframes toastIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.off-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;display:none;align-items:center;gap:10px;max-width:94vw;padding:7px 8px 7px 14px;border-radius:99px;background:var(--surf2);border:1px solid var(--bad);color:var(--tx);font-size:13px;font-weight:600;box-shadow:0 8px 26px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+.off-bar.show{display:flex}
+#dash,#bat,#inv{transition:opacity .4s,filter .4s}
+body.stale #dash,body.stale #bat,body.stale #inv{opacity:.6;filter:saturate(.5)}
+#p_fresh{min-width:52px;text-align:center}
+#cf_ov{z-index:320}
+#cf_ov.danger .auth-card{border:2px solid var(--bad)}
+#cf_ov.danger #cf_h{color:var(--bad)}
+.cf-b{white-space:pre-line;font-size:14px;line-height:1.5;margin-bottom:10px;overflow-wrap:anywhere}
+.cf-ck{display:none;align-items:center;color:var(--tx);font-size:13.5px;padding:8px 0;cursor:pointer}
+.clr{display:none;align-items:center;margin:6px 0 0}
+.dirty-l{display:none;color:var(--warn);font-size:13px;font-weight:600;align-self:center}
+input.dirty,select.dirty{border-color:var(--warn)}
+@media(max-width:640px){
+  input,select{font-size:16px!important}
+  .ed input[type=number]{width:86px}.ed select{max-width:165px}
+  .off-bar{bottom:calc(70px + env(safe-area-inset-bottom))}
+  .toasts{bottom:calc(124px + env(safe-area-inset-bottom))}
+}
+@media(pointer:coarse){
+  .btn,.chip,nav button{min-height:40px}
+  .btn.sm,.ibtn,.seg button,.lang button{min-height:36px}
+  .lang button{min-width:34px}
+  .hq,.slock{position:relative}
+  .hq{width:20px;height:20px}.slock{width:30px;height:30px}
+  .hq::after,.slock::after{content:"";position:absolute;inset:-9px}
+  .list-item{padding:12px 10px}
+  input[type=checkbox]{width:20px;height:20px}
+}
 </style>
 </head>
 <body>
@@ -428,6 +469,7 @@ pre{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:
   </div>
   <div class="hdr-r">
     <div class="pills">
+      <span id="p_fresh" class="pill">--</span>
       <span id="p_wifi" class="pill">--</span>
       <span id="p_inv" class="pill">--</span>
       <span id="p_bms" class="pill">--</span>
@@ -535,7 +577,7 @@ pre{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:
       <div id="node_inv_g" class="fnode fn-inv" onclick="goTab('inv')">
         <div class="inv-byp-track"><svg viewBox="0 0 240 28" preserveAspectRatio="none" style="width:100%;height:100%;display:block"><line class="ibyp-bg" x1="0" y1="14" x2="240" y2="14"/><line id="ibyp_glow" class="ibyp-glow" x1="0" y1="14" x2="240" y2="14"/><line id="ibyp_line" class="ibyp-line idle" x1="0" y1="14" x2="240" y2="14"/><circle class="ibyp-port" cx="3" cy="14" r="3.5"/><circle class="ibyp-port" cx="237" cy="14" r="3.5"/></svg></div>
         <div class="inv-top">
-          <span class="fn-ttl">JSDSOLAR J4000E</span>
+          <span class="fn-ttl"><span class="m-hide">JSDSOLAR </span>J4000E</span>
           <span id="n_inv_loss" class="loss-pill" style="display:none">--</span>
         </div>
         <div id="n_inv_led" class="inv-led"></div>
@@ -758,8 +800,12 @@ pre{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:
   <div class="card">
     <h3>
       <span data-i18n="cells_title" data-tip="t_cells">Individual Cells</span>
-      <span id="cells_legend" class="kpi-sub">--</span>
+      <div class="seg" role="group">
+        <button type="button" id="cm_v" class="active" onclick="setCellMode('v')" data-i18n="cm_v">Voltage (V)</button>
+        <button type="button" id="cm_d" onclick="setCellMode('dev')" data-i18n="cm_d">Deviation (mV)</button>
+      </div>
     </h3>
+    <div id="cells_legend" class="kpi-sub">--</div>
     <div id="b_cells" class="cells"></div>
   </div>
 </section>
@@ -827,7 +873,9 @@ pre{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:
     </div>
     <div id="sc_rows" class="sched-rows"></div>
     <div class="actions">
-      <button type="button" class="btn" onclick="saveSchedule()" data-i18n="sc_save">Save Schedule</button>
+      <button type="button" id="btn_sc_save" class="btn" onclick="saveSchedule()" data-i18n="sc_save" disabled>Save Schedule</button>
+      <button type="button" class="btn sec" onclick="fetchSchedule(true)" data-i18n="btn_disc">Reload from device</button>
+      <span id="sc_dirty" class="dirty-l" data-i18n="unsaved">Unsaved changes</span>
       <span id="sc_msg" class="msg"></span>
     </div>
   </div>
@@ -839,9 +887,9 @@ pre{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:
     <h3 data-i18n="cfg_wifi">Wi-Fi &amp; Device Identity</h3>
     <div class="row">
       <div><label data-i18n="lbl_ssid">Wi-Fi SSID</label><input id="c_ssid" maxlength="32"></div>
-      <div><label data-i18n="lbl_wpass">Wi-Fi Password (leave unchanged)</label><input id="c_wpass" type="password" placeholder="••••••"></div>
+      <div><label data-i18n="lbl_wpass">Wi-Fi Password (leave unchanged)</label><input id="c_wpass" type="password" autocomplete="new-password"><label class="clr" id="c_wpass_cw"><input type="checkbox" id="c_wpass_clr" onchange="onPassClr('c_wpass')"><span data-i18n="pw_clr">Erase saved</span></label></div>
       <div><label data-i18n="lbl_host" data-tip="t_c_host">Hostname (.local)</label><input id="c_host" maxlength="32"></div>
-      <div><label data-i18n="lbl_appass" data-tip="t_c_appass">Fallback AP Password (min 8)</label><input id="c_appass" type="password" placeholder="••••••"></div>
+      <div><label data-i18n="lbl_appass" data-tip="t_c_appass">Fallback AP Password (min 8)</label><input id="c_appass" type="password" autocomplete="new-password"><label class="clr" id="c_appass_cw"><input type="checkbox" id="c_appass_clr" onchange="onPassClr('c_appass')"><span data-i18n="pw_clr">Erase saved</span></label></div>
       <div>
         <label data-i18n="lbl_tz_pre" data-tip="t_c_tz">Timezone Preset</label>
         <select id="c_tz_pre" onchange="onTzPreset()">
@@ -891,7 +939,7 @@ pre{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:
       <div><label data-i18n="lbl_pushint">Interval (s)</label><input id="c_push_int" type="number" min="5" max="3600"></div>
       <div><label data-i18n="lbl_auth">Auth Type</label><select id="c_push_auth"><option value="0" data-i18n="opt_none">None</option><option value="1" data-i18n="opt_bearer">Bearer Token</option><option value="2" data-i18n="opt_basic">Basic Auth</option></select></div>
       <div><label data-i18n="lbl_usr">Username</label><input id="c_push_usr"></div>
-      <div><label data-i18n="lbl_sec">Token / Password</label><input id="c_push_sec" type="password" placeholder="••••••"></div>
+      <div><label data-i18n="lbl_sec">Token / Password</label><input id="c_push_sec" type="password" autocomplete="new-password"><label class="clr" id="c_push_sec_cw"><input type="checkbox" id="c_push_sec_clr" onchange="onPassClr('c_push_sec')"><span data-i18n="pw_clr">Erase saved</span></label></div>
       <div class="chk"><label><input type="checkbox" id="c_push_insec"><span data-i18n="lbl_insec">Skip TLS Verify</span></label></div>
     </div>
     <button class="btn sec" onclick="testPush()" data-i18n="btn_test_push">Test Push Now</button>
@@ -902,13 +950,15 @@ pre{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:
     <h3 data-i18n="cfg_auth">Web UI &amp; OTA Security</h3>
     <div class="row">
       <div><label data-i18n="lbl_usr">Username</label><input id="c_web_usr" maxlength="32"></div>
-      <div><label data-i18n="lbl_webpass" data-tip="t_c_webpass">Password (empty = open access)</label><input id="c_web_pass" type="password" autocomplete="new-password" placeholder=""></div>
+      <div><label data-i18n="lbl_webpass" data-tip="t_c_webpass">Web UI Password</label><input id="c_web_pass" type="password" autocomplete="new-password"><label class="clr" id="c_web_pass_cw"><input type="checkbox" id="c_web_pass_clr" onchange="onPassClr('c_web_pass')"><span data-i18n="pw_off">Remove password (open access)</span></label></div>
       <div class="chk"><label><input type="checkbox" id="c_inv_wr"><span data-i18n="lbl_invwr" data-tip="t_c_inv_wr">Unlock Inverter Editing</span></label></div>
     </div>
   </div>
 
   <div class="actions">
-    <button class="btn" onclick="saveConfig()" data-i18n="btn_save">Save Configuration</button>
+    <button id="btn_cfg_save" class="btn" onclick="saveConfig()" data-i18n="btn_save" disabled>Save Configuration</button>
+    <button class="btn sec" onclick="loadConfig(true)" data-i18n="btn_disc">Reload from device</button>
+    <span id="cfg_dirty" class="dirty-l" data-i18n="unsaved">Unsaved changes</span>
     <span id="cfg_msg" class="msg"></span>
   </div>
 </section>
@@ -931,14 +981,14 @@ pre{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:
       <div class="prog" id="ota_prog"><div id="ota_bar"></div></div>
       <div id="ota_msg" class="msg"></div>
       <div class="actions">
-        <button class="btn" onclick="uploadOta()" data-i18n="btn_ota">Upload &amp; Flash</button>
+        <button id="btn_ota_up" class="btn" onclick="uploadOta()" data-i18n="btn_ota">Upload &amp; Flash</button>
         <button class="btn sec" onclick="postAct('/api/ota/confirm',tr('msg_ota_ok'))" data-i18n="btn_confirm">Confirm Slot</button>
-        <button class="btn warn" onclick="if(confirm(tr('cfm_rb'))) postAct('/api/ota/rollback',tr('msg_rb'))" data-i18n="btn_rb">Rollback</button>
+        <button class="btn warn" onclick="sysAct('rb')" data-i18n="btn_rb">Rollback</button>
       </div>
       <div class="actions">
-        <button class="btn sec" onclick="window.location='/api/coredump'" data-i18n="btn_cd">Download Coredump</button>
-        <button class="btn warn" onclick="if(confirm(tr('cfm_rst'))) postAct('/api/reboot',tr('msg_reb'))" data-i18n="btn_reb">Reboot Bridge</button>
-        <button class="btn bad" onclick="if(confirm(tr('cfm_fr'))) postAct('/api/factory_reset',tr('msg_fr'))" data-i18n="btn_fr" data-tip="t_s_fr">Reset Bridge NVS</button>
+        <button class="btn sec" onclick="dlCoredump()" data-i18n="btn_cd">Download Coredump</button>
+        <button class="btn warn" onclick="sysAct('reb')" data-i18n="btn_reb">Reboot Bridge</button>
+        <button class="btn bad" onclick="sysAct('fr')" data-i18n="btn_fr" data-tip="t_s_fr">Reset Bridge NVS</button>
       </div>
     </div>
   </div>
@@ -972,7 +1022,7 @@ pre{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:
   </button>
   <button data-tab="cfg" onclick="showTab('cfg',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-    <span data-i18n="tab_cfg">Settings</span>
+    <span data-i18n="tab_cfg_s">Settings</span>
   </button>
   <button data-tab="sys" onclick="showTab('sys',this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
@@ -1077,6 +1127,21 @@ pre{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:
     <button type="button" class="btn" style="width:100%" onclick="closePwa()" data-i18n="pwa_close">Got it</button>
   </div>
 </div>
+
+<!-- CONFIRM DIALOG, TOASTS & OFFLINE BANNER -->
+<div id="cf_ov" class="auth-ov" role="alertdialog" aria-modal="true" aria-hidden="true" aria-labelledby="cf_h" aria-describedby="cf_b" onclick="if(event.target===this&&cfDone)cfDone(false)">
+  <div class="auth-card" style="max-width:430px">
+    <div class="auth-h" id="cf_h"></div>
+    <div class="cf-b" id="cf_b"></div>
+    <label class="cf-ck" id="cf_ckw"><input type="checkbox" id="cf_ck" onchange="$('cf_yes').disabled=!this.checked"><span data-i18n="cf_ack">I understand the consequences</span></label>
+    <div class="actions" style="justify-content:flex-end">
+      <button type="button" id="cf_no" class="btn sec" onclick="if(cfDone)cfDone(false)" data-i18n="cf_no">Cancel</button>
+      <button type="button" id="cf_yes" class="btn" onclick="if(cfDone)cfDone(true)"></button>
+    </div>
+  </div>
+</div>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<div id="off_bar" class="off-bar"><span id="off_txt"></span><button type="button" class="btn sec sm" onclick="pollStatus()" data-i18n="off_retry">Retry</button></div>
 <script>
 const $=id=>document.getElementById(id);
 // Complete symmetry required across en, ru, ua (verified in build check)
@@ -1102,7 +1167,7 @@ const I18N={
     wr_can:'CAN PYL BMS active: inverter follows BMS CVL/CCL/SOC while CAN link is up (V/I limits below act as fallback).',
     wr_open_cfg:'Open Settings',btn_set:'Set',btn_rev:'Revert Last',wr_aud:'Recent Writes (Session Audit)',
     wr_cfm:'Apply change',wr_pend:'Writing via Modbus...',wr_ok:'Saved (verified)',wr_noop:'No change',
-    wr_mis:'Readback mismatch!',wr_rej:'Rejected',wr_fail:'Write failed',wr_unk:'Status unknown — click Refresh',wr_side:'side-effects',
+    wr_mis:'Readback mismatch!',wr_rej:'Rejected',wr_fail:'Write failed',wr_unk:'Status unknown — check the value and click Refresh',wr_side:'side-effects',
     lock_ro:'Read-only safety lock: this parameter can only be changed on the inverter panel to prevent misconfiguration.',
     lock_can:'CAN BMS active: while CAN/PYL link is connected, the inverter follows BMS CVL/CCL/SOC over these fallback thresholds.',
     lock_cfg:'Locked: enable "Unlock Inverter Editing" in Bridge Settings to write Modbus registers.',
@@ -1116,7 +1181,7 @@ const I18N={
     lbl_mbpoll:'Poll Interval (ms)',lbl_wicon:'Send Wi-Fi Icon (0x4143)',lbl_tsync:'Sync Inverter RTC (0x4134)',
     cfg_push:'Remote Metrics Push (VictoriaMetrics / Pushgateway)',lbl_pushen:'Enable Remote Push',
     lbl_url:'Endpoint URL',lbl_meth:'HTTP Method',lbl_pushint:'Interval (s)',lbl_auth:'Auth Type',lbl_usr:'Username',lbl_sec:'Token / Password',lbl_insec:'Skip TLS Verify',btn_test_push:'Test Push Now',
-    cfg_auth:'Web UI & OTA Security',lbl_webpass:'Password (empty = open access)',btn_save:'Save Configuration',
+    cfg_auth:'Web UI & OTA Security',lbl_webpass:'Web UI Password',btn_save:'Save Configuration',
     opt_pub:'Public (default)',opt_rnd:'Random',opt_auto:'Auto',opt_cont:'Continuous',opt_per:'Periodic',opt_none:'None',opt_bearer:'Bearer Token',opt_basic:'Basic Auth',
     sys_info:'Firmware Info & Anti-Brick OTA',s_slot:'Active Slot',s_otav:'OTA Verification',s_up:'Uptime / Reset',
     s_heap:'Heap Free / Min',s_ep:'API Endpoints',sys_ota:'OTA Firmware Upload (.bin)',btn_ota:'Upload & Flash',btn_confirm:'Confirm Slot',
@@ -1185,7 +1250,7 @@ const I18N={
     t_kpi_load:'Active AC energy delivered to home loads today and total lifetime.',
     t_kpi_grid:'Grid AC energy imported today (plus feed-in/export if enabled) and total imported.',
     t_kpi_bat:'Current pack voltage, SOC, cell imbalance (Delta mV) and active balancer current.',
-    t_trend:'ESP32 24h / 30m ring buffer telemetry with multi-series overlay, dual Y-axes, zoom & pan.',
+    t_trend:'ESP32 24h / 30m ring buffer telemetry with multi-series overlay, dual Y-axes, zoom (Ctrl + wheel or pinch) & pan.',
     t_b_va:'Total battery voltage and instantaneous current from JK BMS (+ = charging, - = discharging).',
     t_b_wps:'Instantaneous DC power (V * A) and State of Health (SOH) estimated by BMS.',
     t_b_cap:'Remaining usable charge vs configured nominal pack capacity in Amp-hours (Ah).',
@@ -1283,7 +1348,7 @@ const I18N={
     t_c_wicon:'Periodically writes Wi-Fi status icon code to inverter register 0x4143 so LCD shows connection.',
     t_c_tsync:'One-time NTP date/time sync to inverter internal RTC clock (register 0x4134).',
     t_c_push:'Push Prometheus/VictoriaMetrics metrics over HTTP/HTTPS to a remote server for Grafana dashboards.',
-    t_c_webpass:'Optional password for Web UI and OTA. Empty = open LAN access; required before inverter writes. Forgot password? Replug module power (CN7901) 5 times (< 15s on each) to clear ONLY the password.',
+    t_c_webpass:'Optional password for Web UI and OTA. No password = open LAN access; required before inverter writes. Forgot password? Replug module power (CN7901) 5 times (< 15s on each) to clear ONLY the password.',
     auth_hint:'Forgot password? Replug module power (CN7901) 5 times (< 15s on each) to clear ONLY the password.',
     t_s_ota:'Dual-slot A/B firmware update with 45s auto-verification: if new firmware crashes or loses Wi-Fi, bootloader rolls back automatically.',
     t_s_fr:'Erases ONLY Wi-Fi/BMS/Push settings saved in ESP32 NVS. Never touches or resets inverter settings.',
@@ -1305,7 +1370,21 @@ const I18N={
     sc_saved:'Schedule saved',sc_err:'Schedule save error',sc_saving:'Saving...',
     t_sched:'Automatic Time-of-Use schedule runs every 60s on ESP32 (requires NTP sync, Web Auth, and Inverter Writes enabled). Skips redundant EEPROM writes if value already matches, and stops charging when SOC >= Max SOC.',
     vm_err:'VM query failed',
-    app_pv_mode:'Solar Modules (PV)',pv_m_auto:'Auto (when active)',pv_m_on:'Always show',pv_m_off:'Always hide'
+    app_pv_mode:'Solar Modules (PV)',pv_m_auto:'Auto (when active)',pv_m_on:'Always show',pv_m_off:'Always hide',
+    tab_cfg_s:'Settings',cf_title:'Confirm action',cf_yes:'Confirm',cf_no:'Cancel',cf_ack:'I understand the consequences',
+    off_msg:'No connection — data is {age} old',off_none:'No connection to the bridge',off_retry:'Retry',fr_t:'Age of the displayed data',
+    e_net:'Network error — bridge is unreachable',e_to:'Request timed out',e_auth:'Login required',e_ota:'Paused while the bridge is updating or rebooting',
+    ch_collect:'Collecting history...',ch_load:'Loading...',ch_err:'History load failed',bt_floor:'reserve',w_delta:'Delta',
+    ph_keep:'Saved / leave unchanged',ph_unset:'Not set',pw_clr:'Erase saved value',pw_off:'Remove password (open access)',
+    cfm_webclr:'Remove the Web UI password? Anyone on the LAN will get access to the bridge, and inverter writes will be locked.',
+    unsaved:'Unsaved changes',btn_disc:'Reload from device',cfg_lerr:'Settings not loaded — saving is blocked',sc_lerr:'Schedule not loaded — saving is blocked',
+    gps_https:'The browser allows GPS only over HTTPS. Enter the coordinates manually.',gps_err:'Location unavailable or permission denied',
+    cp_err:'Copy failed',cd_none:'No coredump stored on the device',
+    ota_size:'Wrong file size: expected 64 KB to 1920 KB',ota_bad:'Not an ESP32 firmware image (first byte must be 0xE9)',
+    cfm_ota:'Flash this firmware?\n{f} ({k} KB)\nThe bridge will reboot. Do not cut the power during the update.',
+    ota_ver:'Verifying the image...',ota_wait:'Waiting for the bridge to restart...',ota_same:'The bridge did not restart — firmware was not changed',ota_lost:'The bridge is not responding — check its power, network and address',
+    reb_up:'Bridge is back online, v{v}',reb_auth:'Bridge is back online — please log in',
+    cm_v:'Voltage (V)',cm_d:'Deviation (mV)',c_avg:'Avg'
   },
   ru:{
     tab_over:'Обзор',tab_bat:'Батарея и ячейки',tab_inv:'Инвертор',tab_cfg:'Настройки',tab_sys:'Система и OTA',
@@ -1328,7 +1407,7 @@ const I18N={
     wr_can:'Активна CAN PYL BMS: инвертор слушает CVL/CCL/SOC от BMS (напряжения/токи ниже — резерв).',
     wr_open_cfg:'Открыть Настройки',btn_set:'Записать',btn_rev:'Откатить посл.',wr_aud:'Журнал записей (текущая сессия)',
     wr_cfm:'Записать изменение',wr_pend:'Запись по Modbus...',wr_ok:'Сохранено (проверено)',wr_noop:'Без изменений',
-    wr_mis:'Расхождение при проверке!',wr_rej:'Отклонено',wr_fail:'Ошибка записи',wr_unk:'Статус неизвестен — нажмите Обновить',wr_side:'побочн. изм.',
+    wr_mis:'Расхождение при проверке!',wr_rej:'Отклонено',wr_fail:'Ошибка записи',wr_unk:'Статус неизвестен — проверьте значение и нажмите Обновить',wr_side:'побочн. изм.',
     lock_ro:'Блокировка для безопасности: этот параметр меняется только на панели инвертора.',
     lock_can:'Активна CAN BMS: пока подключён кабель CAN/PYL, инвертор слушает уставки BMS, а пороги ниже работают как резервные.',
     lock_cfg:'Заблокировано: включите «Разрешить запись в инвертор» в Настройках платы.',
@@ -1342,7 +1421,7 @@ const I18N={
     lbl_mbpoll:'Интервал опроса (мс)',lbl_wicon:'Значок Wi-Fi на экране (0x4143)',lbl_tsync:'Синхр. время инвертора (0x4134)',
     cfg_push:'Отправка метрик (VictoriaMetrics / Pushgateway)',lbl_pushen:'Включить отправку',
     lbl_url:'URL эндпоинта',lbl_meth:'HTTP метод',lbl_pushint:'Интервал (с)',lbl_auth:'Авторизация',lbl_usr:'Логин',lbl_sec:'Токен / Пароль',lbl_insec:'Не проверять TLS',btn_test_push:'Тест отправки',
-    cfg_auth:'Пароль Web UI и OTA',lbl_webpass:'Пароль (пусто = без пароля)',btn_save:'Сохранить настройки',
+    cfg_auth:'Пароль Web UI и OTA',lbl_webpass:'Пароль Web UI',btn_save:'Сохранить настройки',
     opt_pub:'Публичный (стандарт)',opt_rnd:'Случайный',opt_auto:'Авто',opt_cont:'Постоянно',opt_per:'Периодически',opt_none:'Нет',opt_bearer:'Bearer токен',opt_basic:'Basic (логин/пароль)',
     sys_info:'Прошивка и анти-кирпич OTA',s_slot:'Активный слот',s_otav:'Статус OTA',s_up:'Аптайм / Сброс',
     s_heap:'Память Free / Min',s_ep:'API эндпоинты',sys_ota:'Обновление по OTA (.bin)',btn_ota:'Загрузить и прошить',btn_confirm:'Подтвердить слот',
@@ -1411,7 +1490,7 @@ const I18N={
     t_kpi_load:'Активная энергия (кВт·ч), отданная нагрузке дома за сегодня и суммарно.',
     t_kpi_grid:'Энергия, взятая из внешней сети (и отданный экспорт, если включён) за сегодня и всего.',
     t_kpi_bat:'Текущее напряжение пака, SOC, разбаланс ячеек (Delta мВ) и ток активного балансира.',
-    t_trend:'История ESP32 за 24ч / 30м с наложением нескольких графиков, двумя осями Y, зумом и сдвигом.',
+    t_trend:'История ESP32 за 24ч / 30м с наложением нескольких графиков, двумя осями Y, зумом (Ctrl + колесо или щипок) и сдвигом.',
     t_b_va:'Суммарное напряжение пака и мгновенный ток по данным JK BMS (+ заряд, - разряд).',
     t_b_wps:'Мгновенная мощность (В * А) и остаточное здоровье батареи (SOH) по оценке BMS.',
     t_b_cap:'Оставшаяся доступная ёмкость к заданной номинальной ёмкости сборки в Ампер-часах (Ah).',
@@ -1467,7 +1546,7 @@ const I18N={
     t_s_f100:'Скрытый 0x4148: Кратковременный разгон вентилятора на 100% перед виключением.',
     t_s_rem:'Скрытый 0x4123: Удалённое включение/выключение AC-выхода (1=ВКЛ, 2=ВЫКЛ). Осторожно: выключение может обесточить нагрузку!',
     btn_pwr_on:'Включить',btn_pwr_off:'Выключить',
-    cfm_rem_off:'ВНИМАНИЕ: запись 0x4123 = 2 может ОТКЛЮЧИТЬ AC-вихід инвертора! Убедитесь, что Wi-Fi роутер не запитан от этого инвертора.',
+    cfm_rem_off:'ВНИМАНИЕ: запись 0x4123 = 2 может ОТКЛЮЧИТЬ AC-выход инвертора! Убедитесь, что Wi-Fi роутер не запитан от этого инвертора.',
     t_s_rtc:'Скрытый 0x4134..39: Внутренние часы инвертора. Включите «Синхр. время» в Настройках моста для обновления по NTP.',
     t_c_inv_wr:'Главный защитный переключатель для записи уставок WF_UserSet. Работает только при заданном пароле Web UI.',
     b_lim_t:'Защиты JK BMS (кадр 0x01)',t_b_lim:'Реальные пороги отключения, считанные из памяти JK BMS (кадр 0x01). По ним мост проверяет безопасность уставок инвертора.',
@@ -1509,7 +1588,7 @@ const I18N={
     t_c_wicon:'Передача статуса подключения в регистр 0x4143, чтобы на дисплее инвертора горел значок Wi-Fi.',
     t_c_tsync:'Однократная синхронизация точного времени NTP в внутренние часы инвертора (регистр 0x4134).',
     t_c_push:'Отправка метрик в Prometheus / VictoriaMetrics для графиков и алертов в Grafana.',
-    t_c_webpass:'Пароль доступа к интерфейсу и OTA. Пусто = свободный вход в LAN; понадобится перед включением записи уставок. Забыли пароль? Переподключите питание (CN7901) 5 раз подряд (< 15 с) — сбросится ТОЛЬКО пароль.',
+    t_c_webpass:'Пароль доступа к интерфейсу и OTA. Без пароля = свободный вход в LAN; понадобится перед включением записи уставок. Забыли пароль? Переподключите питание (CN7901) 5 раз подряд (< 15 с) — сбросится ТОЛЬКО пароль.',
     auth_hint:'Забыли пароль? Переподключите питание модуля (CN7901) 5 раз подряд (держа включённым < 15 с) — сбросится ТОЛЬКО пароль.',
     t_s_ota:'Двухслотовая прошивка с автопроверкой 45 с: при сбое или потере Wi-Fi плата сама откатится на рабочий слот.',
     t_s_fr:'Стирает ТОЛЬКО настройки Wi-Fi/BMS/Push в памяти ESP32. Уставки самого инвертора НЕ зачіпаются.',
@@ -1531,12 +1610,26 @@ const I18N={
     sc_saved:'Расписание сохранено',sc_err:'Ошибка сохранения расписания',sc_saving:'Сохранение...',
     t_sched:'Автоматическое расписание (раз в 60 с на ESP32, требует NTP, Web-пароль и разрешённую запись в инвертор). Не перезаписывает регистр лишний раз, если значение уже совпадает, и отсекает заряд при достижении Стоп SOC.',
     vm_err:'Ошибка запроса VM',
-    app_pv_mode:'Модули солнца (PV)',pv_m_auto:'Авто (при генерации)',pv_m_on:'Всегда показывать',pv_m_off:'Скрыть'
+    app_pv_mode:'Модули солнца (PV)',pv_m_auto:'Авто (при генерации)',pv_m_on:'Всегда показывать',pv_m_off:'Скрыть',
+    tab_cfg_s:'Настройки',cf_title:'Подтвердите действие',cf_yes:'Подтвердить',cf_no:'Отмена',cf_ack:'Я понимаю последствия',
+    off_msg:'Нет связи — данные {age} назад',off_none:'Нет связи с мостом',off_retry:'Повторить',fr_t:'Возраст показанных данных',
+    e_net:'Ошибка сети — мост недоступен',e_to:'Истекло время ожидания ответа',e_auth:'Требуется вход',e_ota:'Приостановлено на время обновления или перезагрузки моста',
+    ch_collect:'Накопление истории...',ch_load:'Загрузка...',ch_err:'Не удалось загрузить историю',bt_floor:'резерв',w_delta:'Разбаланс',
+    ph_keep:'Сохранён / не менять',ph_unset:'Не задан',pw_clr:'Стереть сохранённое',pw_off:'Снять пароль (открытый доступ)',
+    cfm_webclr:'Снять пароль Web UI? Любой в локальной сети получит доступ к мосту, а запись в инвертор будет заблокирована.',
+    unsaved:'Есть несохранённые изменения',btn_disc:'Загрузить с устройства',cfg_lerr:'Настройки не загружены — сохранение заблокировано',sc_lerr:'Расписание не загружено — сохранение заблокировано',
+    gps_https:'Браузер разрешает GPS только по HTTPS. Введите координаты вручную.',gps_err:'Местоположение недоступно или доступ запрещён',
+    cp_err:'Не удалось скопировать',cd_none:'На устройстве нет сохранённого coredump',
+    ota_size:'Неверный размер файла: нужно от 64 КБ до 1920 КБ',ota_bad:'Это не прошивка ESP32 (первый байт должен быть 0xE9)',
+    cfm_ota:'Прошить этот файл?\n{f} ({k} КБ)\nМост перезагрузится. Не отключайте питание во время обновления.',
+    ota_ver:'Проверка образа...',ota_wait:'Ожидание перезапуска моста...',ota_same:'Мост не перезапустился — прошивка не изменена',ota_lost:'Мост не отвечает — проверьте питание, сеть и адрес',
+    reb_up:'Мост снова на связи, v{v}',reb_auth:'Мост снова на связи — выполните вход',
+    cm_v:'Напряжение (В)',cm_d:'Отклонение (мВ)',c_avg:'Средн.'
   },
   ua:{
     tab_over:'Огляд',tab_bat:'Акумулятор і комірки',tab_inv:'Інвертор',tab_cfg:'Налаштування',tab_sys:'Система і OTA',
     tab_over_s:'Огляд',tab_bat_s:'АКБ',tab_sys_s:'Система',
-    flow_title:'Схема потоків енергії',node_pv:'СОНЦЕ PV',node_grid:'МЕРЕЖА',node_load:'НАВАНТАЖЕННЯ',node_bat:'АКБ / BMS',
+    flow_title:'Схема потоків енергії',node_pv:'СОНЦЕ PV',node_grid:'МЕРЕЖА',node_load:'ДІМ',node_bat:'АКБ / BMS',
     kpi_solar:'Сонячна генерація',kpi_load:'Споживання дому',kpi_grid:'Електромережа',kpi_bat:'Батарея і баланс',
     trend_title:'Мульти-графік 24год (ESP32)',m_batv:'Напр. АКБ',m_delta:'Розбаланс мВ',m_batw:'Потужн. АКБ',m_pvw:'Сонце Вт',m_loadw:'Навант. Вт',m_gridw:'Мережа Вт',m_soc:'SOC %',m_tinv:'Інв °C',ch_rst:'Скид',
     bat_pack:'Телеметрія JK BMS',bat_health:'Баланс комірок, температури та прапорці',cells_title:'Призматичні комірки',
@@ -1554,7 +1647,7 @@ const I18N={
     wr_can:'Активна CAN PYL BMS: інвертор слухає CVL/CCL/SOC від BMS (напруги/струми нижче — резерв).',
     wr_open_cfg:'Відкрити Налаштування',btn_set:'Записати',btn_rev:'Відкотити ост.',wr_aud:'Журнал записів (поточна сесія)',
     wr_cfm:'Записати зміну',wr_pend:'Запис по Modbus...',wr_ok:'Збережено (перевірено)',wr_noop:'Без змін',
-    wr_mis:'Розбіжність при перевірці!',wr_rej:'Відхилено',wr_fail:'Помилка запису',wr_unk:'Статус невідомий — натисніть Оновити',wr_side:'побічн. змін',
+    wr_mis:'Розбіжність при перевірці!',wr_rej:'Відхилено',wr_fail:'Помилка запису',wr_unk:'Статус невідомий — перевірте значення та натисніть Оновити',wr_side:'побічн. змін',
     lock_ro:'Блокування для безпеки: цей параметр змінюється лише на панелі інвертора.',
     lock_can:'Активна CAN BMS: поки підключений кабель CAN/PYL, інвертор слухає уставки BMS, а пороги нижче працюють як резерв.',
     lock_cfg:'Заблоковано: увімкніть «Дозволити запис в інвертор» у Налаштуваннях плати.',
@@ -1568,7 +1661,7 @@ const I18N={
     lbl_mbpoll:'Інтервал опитування (мс)',lbl_wicon:'Значок Wi-Fi на екрані (0x4143)',lbl_tsync:'Синхр. час інвертора (0x4134)',
     cfg_push:'Відправка метрик (VictoriaMetrics / Pushgateway)',lbl_pushen:'Увімкнути відправку',
     lbl_url:'URL ендпоінта',lbl_meth:'HTTP метод',lbl_pushint:'Інтервал (с)',lbl_auth:'Авторизація',lbl_usr:'Логін',lbl_sec:'Токен / Пароль',lbl_insec:'Пропустити перевірку TLS',btn_test_push:'Тест відправки',
-    cfg_auth:'Пароль Web UI та OTA',lbl_webpass:'Пароль (порожньо = без пароля)',btn_save:'Зберегти налаштування',
+    cfg_auth:'Пароль Web UI та OTA',lbl_webpass:'Пароль Web UI',btn_save:'Зберегти налаштування',
     opt_pub:'Публічний (стандарт)',opt_rnd:'Випадковий',opt_auto:'Авто',opt_cont:'Постійно',opt_per:'Періодично',opt_none:'Немає',opt_bearer:'Bearer токен',opt_basic:'Basic (логін/пароль)',
     sys_info:'Прошивка та захист від збою',s_slot:'Активний слот',s_otav:'Статус OTA',s_up:'Аптайм / Скидання',
     s_heap:'Пам’ять Free / Min',s_ep:'API ендпоінти',sys_ota:'Оновлення по OTA (.bin)',btn_ota:'Завантажити і прошити',btn_confirm:'Підтвердити слот',
@@ -1637,7 +1730,7 @@ const I18N={
     t_kpi_load:'Активна енергія (кВт·год), віддана навантаженню дому за сьогодні та сумарно.',
     t_kpi_grid:'Енергія, спожита із зовнішньої мережі (та відданий експорт, якщо увімкнений) за сьогодні та всього.',
     t_kpi_bat:'Поточна напруга паку, SOC, розбаланс комірок (Delta мВ) та струм активного балансира.',
-    t_trend:'Історія ESP32 за 24год / 30хв з накладенням кількох серій, двома осями Y, зумом і панорамуванням.',
+    t_trend:'Історія ESP32 за 24год / 30хв з накладенням кількох серій, двома осями Y, зумом (Ctrl + колесо або щипок) і панорамуванням.',
     t_b_va:'Сумарна напруга паку та миттєвий струм за даними JK BMS (+ заряд, - розряд).',
     t_b_wps:'Миттєва потужність (В * А) та залишкове здоров’я батареї (SOH) за оцінкою BMS.',
     t_b_cap:'Залишкова доступна ємність до заданої номінальної ємності збірки в Ампер-годинах (Ah).',
@@ -1735,7 +1828,7 @@ const I18N={
     t_c_wicon:'Передача статусу підключення в регістр 0x4143, щоб на дисплеї інвертора світився значок Wi-Fi.',
     t_c_tsync:'Одноразова синхронізація точного часу NTP у внутрішній годинник інвертора (регістр 0x4134).',
     t_c_push:'Надсилання метрик у Prometheus / VictoriaMetrics для графіків та алертів у Grafana.',
-    t_c_webpass:'Пароль доступу до інтерфейсу та OTA. Порожньо = вільний вхід у LAN; знадобиться перед увімкненням запису уставок. Забули пароль? Перепідключіть живлення (CN7901) 5 разів поспіль (< 15 с) — скинеться ТІЛЬКИ пароль.',
+    t_c_webpass:'Пароль доступу до інтерфейсу та OTA. Без пароля = вільний вхід у LAN; знадобиться перед увімкненням запису уставок. Забули пароль? Перепідключіть живлення (CN7901) 5 разів поспіль (< 15 с) — скинеться ТІЛЬКИ пароль.',
     auth_hint:'Забули пароль? Перепідключіть живлення модуля (CN7901) 5 разів поспіль (тримаючи увімкненим < 15 с) — скинеться ТІЛЬКИ пароль.',
     t_s_ota:'Двослотова прошивка з автоперевіркою 45 с: при збої або потере Wi-Fi плата сама відкотиться на робочий слот.',
     t_s_fr:'Стирає ТІЛЬКИ налаштування Wi-Fi/BMS/Push у пам’яті ESP32. Уставки самого інвертора НЕ зачіпаються.',
@@ -1757,7 +1850,21 @@ const I18N={
     sc_saved:'Розклад збережено',sc_err:'Помилка збереження розкладу',sc_saving:'Збереження...',
     t_sched:'Автоматичний розклад (кожні 60 с на ESP32, потребує NTP, Web-пароль та дозвіл запису в інвертор). Пропускає зайвий запис EEPROM, якщо значення вже збігається, і зупиняє заряд при досягненні Стоп SOC.',
     vm_err:'Помилка запиту VM',
-    app_pv_mode:'Модулі сонця (PV)',pv_m_auto:'Авто (при генерації)',pv_m_on:'Завжди показувати',pv_m_off:'Приховати'
+    app_pv_mode:'Модулі сонця (PV)',pv_m_auto:'Авто (при генерації)',pv_m_on:'Завжди показувати',pv_m_off:'Приховати',
+    tab_cfg_s:'Налашт.',cf_title:'Підтвердьте дію',cf_yes:'Підтвердити',cf_no:'Скасувати',cf_ack:'Я розумію наслідки',
+    off_msg:'Немає зв’язку — дані {age} тому',off_none:'Немає зв’язку з мостом',off_retry:'Повторити',fr_t:'Вік показаних даних',
+    e_net:'Помилка мережі — міст недоступний',e_to:'Вичерпано час очікування відповіді',e_auth:'Потрібен вхід',e_ota:'Призупинено на час оновлення або перезавантаження моста',
+    ch_collect:'Накопичення історії...',ch_load:'Завантаження...',ch_err:'Не вдалося завантажити історію',bt_floor:'резерв',w_delta:'Розбаланс',
+    ph_keep:'Збережено / не змінювати',ph_unset:'Не задано',pw_clr:'Стерти збережене',pw_off:'Зняти пароль (відкритий доступ)',
+    cfm_webclr:'Зняти пароль Web UI? Будь-хто в локальній мережі отримає доступ до моста, а запис в інвертор буде заблоковано.',
+    unsaved:'Є незбережені зміни',btn_disc:'Завантажити з пристрою',cfg_lerr:'Налаштування не завантажено — збереження заблоковано',sc_lerr:'Розклад не завантажено — збереження заблоковано',
+    gps_https:'Браузер дозволяє GPS лише через HTTPS. Введіть координати вручну.',gps_err:'Місцезнаходження недоступне або доступ заборонено',
+    cp_err:'Не вдалося скопіювати',cd_none:'На пристрої немає збереженого coredump',
+    ota_size:'Невірний розмір файлу: потрібно від 64 КБ до 1920 КБ',ota_bad:'Це не прошивка ESP32 (перший байт має бути 0xE9)',
+    cfm_ota:'Прошити цей файл?\n{f} ({k} КБ)\nМіст перезавантажиться. Не вимикайте живлення під час оновлення.',
+    ota_ver:'Перевірка образу...',ota_wait:'Очікування перезапуску моста...',ota_same:'Міст не перезапустився — прошивку не змінено',ota_lost:'Міст не відповідає — перевірте живлення, мережу та адресу',
+    reb_up:'Міст знову на зв’язку, v{v}',reb_auth:'Міст знову на зв’язку — виконайте вхід',
+    cm_v:'Напруга (В)',cm_d:'Відхилення (мВ)',c_avg:'Середн.'
   }
 };
 
@@ -1776,7 +1883,8 @@ function loadPrefs(){
     p.theme=localStorage.getItem('jsd_theme')||'dark';
     p.bg=localStorage.getItem('jsd_bg')||'aurora';
     const raw=localStorage.getItem('jsd_prefs');
-    if(raw) Object.assign(p,JSON.parse(raw));
+    // theme/bg live only in their own keys; older jsd_prefs may still carry stale copies
+    if(raw){const s=JSON.parse(raw);delete s.theme;delete s.bg;Object.assign(p,s);}
   }catch(e){}
   return p;
 }
@@ -1819,11 +1927,11 @@ function openAppModal(){
 }
 function closeAppModal(){const o=$('app_ov'); o.classList.remove('show'); o.setAttribute('aria-hidden','true');}
 function detectGeo(){
-  if(!navigator.geolocation) return;
+  if(!window.isSecureContext||!navigator.geolocation){toast(tr('gps_https'),'warn',7000);return;}
   navigator.geolocation.getCurrentPosition(pos=>{
     $('ap_lat').value=pos.coords.latitude.toFixed(4);
     $('ap_lon').value=pos.coords.longitude.toFixed(4);
-  },()=>{});
+  },()=>toast(tr('gps_err'),'bad'),{timeout:15000});
 }
 function saveAppPrefs(){
   appPrefs.lat=parseFloat($('ap_lat').value)||49.9935;
@@ -1841,7 +1949,8 @@ function saveAppPrefs(){
   appPrefs.pv_mode=$('ap_pv_mode').value||'auto';
   appPrefs.vm_url=$('ap_vm_url').value.trim().replace(/\/+$/,'');
   appPrefs.vm_tok=$('ap_vm_tok').value.trim();
-  localStorage.setItem('jsd_prefs',JSON.stringify(appPrefs));
+  const {theme:_t,bg:_b,...store}=appPrefs;
+  localStorage.setItem('jsd_prefs',JSON.stringify(store));
   closeAppModal();
   toggleVmRangeBtns();
   if(!appPrefs.vm_url&&(histRange==='7d'||histRange==='30d')) setRange('24h');
@@ -1912,7 +2021,19 @@ document.addEventListener('click',e=>{
   if(b){e.preventDefault();e.stopPropagation();activeTipBtn===b?closeTip():openTip(b);return;}
   if(activeTipBtn&&!e.target.closest('#tip')) closeTip();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeTip();closeAppModal();if(typeof closeEvModal==='function')closeEvModal();}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(cfDone){cfDone(false);return;}
+    closeTip();closeAppModal();closeEvModal();closePwa(); // login overlay stays: it is mandatory
+  }else if(e.key==='Tab'){
+    const ov=['cf_ov','auth_ov','pwa_ov','ev_ov','app_ov'].map($).find(o=>o.classList.contains('show'));
+    if(!ov) return;
+    const f=Array.from(ov.querySelectorAll('button,input,select,a[href]')).filter(x=>!x.disabled&&x.offsetParent!==null);
+    if(!f.length) return;
+    const a=document.activeElement,first=f[0],last=f[f.length-1];
+    if(!ov.contains(a)||(e.shiftKey&&a===first)||(!e.shiftKey&&a===last)){e.preventDefault();(e.shiftKey?last:first).focus();}
+  }
+});
 window.addEventListener('resize',()=>{if(activeTipBtn) positionTip(activeTipBtn);renderHistChart();if(typeof renderForecastCanvas==='function')renderForecastCanvas();});
 window.addEventListener('scroll',()=>{if(activeTipBtn) positionTip(activeTipBtn);},true);
 
@@ -1921,14 +2042,15 @@ function setLang(l){
   document.documentElement.lang=(l==='ua'?'uk':l);
   ['ua','ru','en'].forEach(x=>{$('l_'+x).classList.toggle('active',x===l);if($('al_'+x))$('al_'+x).classList.toggle('active',x===l);});
   document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(k) el.textContent=tr(k);});
-  if($('c_web_pass')) $('c_web_pass').placeholder=tr('ph_wpass_empty');
+  setPassPh();
+  updateFresh();
   if($('inv_search')) $('inv_search').placeholder=tr('srch_ph');
   renderSeriesChips();
   if(lastStatus) renderAll(lastStatus);
   if(lastInvCfg) renderInvSettings(lastInvCfg);
   if(typeof renderForecast==='function'&&fcState.data) renderForecast();
   if(typeof renderEvents==='function'&&$('ev_ov')&&$('ev_ov').classList.contains('show')) renderEvents();
-  if(typeof renderSchedule==='function'&&schedData) renderSchedule(schedData);
+  if(schedData){if(schedDirty) Object.assign(schedData,readSchedForm());renderSchedule(schedData);}
   if(activeTipBtn){if(activeTipBtn.isConnected) openTip(activeTipBtn);else closeTip();}
 }
 
@@ -1936,6 +2058,10 @@ function setLang(l){
 (()=>{const g=document.querySelector('.fan-blades');if(!g)return;const d='M16,16 C13.5,9 19,5 21,8.5 C22.5,11 19,13.5 16,16 Z';g.innerHTML=[0,90,180,270].map(a=>`<path d="${d}" transform="rotate(${a} 16 16)"/>`).join('');})();
 
 let blePaused=false,authLocked=false,lastStatus=null,lastInvCfg=null,logTimer=null,pollTimer=null,cellNodes=[];
+let pollBusy=false,pollFails=0,lastOkMs=0,otaBusy=false,invWriting=false,cfDone=null;
+let histLoad=true,histErr='',histAc=null,vmLastMs=0;
+let cfgLoaded=false,cfgDirty=false,cfgHas={},schedLoaded=false,schedDirty=false;
+let cellMode=localStorage.getItem('jsd_cell_mode')==='dev'?'dev':'v';
 let btMode=localStorage.getItem('jsd_bt_mode')||'flow';
 let emaBatW=null,emaLoadW=null,emaLossW=null,emaEff=null;
 let spark30=[],histPts=[],histRange='24h',histZoom={s:0,e:1,hover:-1,drag:false,dragX:0,pinchDist:0};
@@ -2075,7 +2201,7 @@ function renderBatteryTime(d){
   const usableAh=Math.max(0,remAh-nomAh*(shutSoc/100));
   const usableKwh=(usableAh*batV)/1000;
   const fullKwh=(nomAh*batV)/1000;
-  $('bt_kwh').textContent=nomAh>0?`${usableKwh.toFixed(2)} / ${fullKwh.toFixed(2)} kWh (${shutSoc}% floor)`:'--';
+  $('bt_kwh').textContent=nomAh>0?`${usableKwh.toFixed(2)} / ${fullKwh.toFixed(2)} kWh (${tr('bt_floor')} ${shutSoc}%)`:'--';
   $('bt_lims').textContent=(b.cfg&&b.cfg.valid)?`↑ ${b.cfg.max_chg_a.toFixed(0)} A · ↓ ${b.cfg.max_disch_a.toFixed(0)} A`:'--';
 
   if(soc===null||nomAh<=0||batV<=10){
@@ -2114,7 +2240,8 @@ function renderEconomy(d){
   const nowH=((s&&s.epoch_s>1700000000)?new Date(s.epoch_s*1000):new Date()).getHours();
   const night=isNightHour(nowH),curTar=night?appPrefs.tnight:appPrefs.tday;
   const pvT=i.pv_today||0,impT=i.grid_import_today||0,expT=i.grid_feedin_today||0,pvTot=i.pv_total||0;
-  const solarVal=pvT*appPrefs.tday+expT*appPrefs.texp;
+  // Exported energy is paid at the export tariff only, the rest offsets day-tariff import
+  const solarVal=Math.max(0,pvT-expT)*appPrefs.tday+expT*appPrefs.texp;
   const impCost=impT*curTar;
   const net=solarVal-impCost;
   $('ec_net').textContent=`${net>=0?'+':''}${net.toFixed(1)} ${c}`;
@@ -2124,8 +2251,106 @@ function renderEconomy(d){
   $('ec_tot').textContent=`${solarVal.toFixed(1)} ${c} / ${(pvTot*appPrefs.tday).toFixed(0)} ${c}`;
 }
 
+// Toasts, Confirm Dialog, HTTP Wrapper & Data Freshness
+const sleep=ms=>new Promise(rs=>setTimeout(rs,ms));
+function toast(msg,kind,ms){
+  const t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=msg;
+  t.onclick=()=>t.remove();
+  const box=$('toasts');box.appendChild(t);
+  while(box.children.length>4) box.firstChild.remove();
+  setTimeout(()=>t.remove(),ms||(kind==='bad'?6500:4000));
+}
+// o: {title,body,yes,warn,danger}; danger requires ticking the acknowledgement checkbox first
+function askConfirm(o){
+  if(cfDone) cfDone(false);
+  return new Promise(res=>{
+    const ov=$('cf_ov'),yes=$('cf_yes'),prev=document.activeElement;
+    $('cf_h').textContent=(o.danger?'⚠ ':'')+(o.title||tr('cf_title'));
+    $('cf_b').textContent=o.body||'';
+    yes.textContent=o.yes||tr('cf_yes');
+    yes.className='btn '+(o.danger?'bad':(o.warn?'warn':''));
+    yes.disabled=!!o.danger;
+    $('cf_ck').checked=false;
+    $('cf_ckw').style.display=o.danger?'flex':'none';
+    ov.classList.toggle('danger',!!o.danger);
+    cfDone=v=>{
+      cfDone=null;
+      ov.classList.remove('show');ov.setAttribute('aria-hidden','true');
+      if(prev&&prev.isConnected) prev.focus();
+      res(v);
+    };
+    ov.classList.add('show');ov.setAttribute('aria-hidden','false');
+    $('cf_no').focus();
+  });
+}
+function apiErr(code){const e=new Error(code);e.code=code;return e;}
+function errText(e){return tr({net:'e_net',timeout:'e_to',auth:'e_auth',ota:'e_ota'}[e&&e.code]||'err');}
+function httpErr(r){return (r.data&&r.data.err)?r.data.err:'HTTP '+r.status;}
+// Returns {ok,status,data}; throws Error with code net|timeout|abort|auth|ota.
+// The timeout covers the body too. noAuth: do not open the login overlay on 401 (login, third-party hosts).
+async function api(url,opts){
+  const {timeout=9000,signal,as='json',json,noAuth,ota,...o}=opts||{};
+  if(otaBusy&&!ota&&url[0]==='/') throw apiErr('ota');
+  if(json!==undefined){
+    o.method=o.method||'POST';
+    o.headers={...o.headers,'Content-Type':'application/json'};
+    o.body=JSON.stringify(json);
+  }
+  const ac=new AbortController(),onAb=()=>ac.abort();
+  let late=false;
+  const tm=setTimeout(()=>{late=true;ac.abort();},timeout);
+  if(signal){if(signal.aborted) ac.abort();else signal.addEventListener('abort',onAb);}
+  try{
+    const r=await fetch(url,{...o,signal:ac.signal});
+    let data=null;
+    if(as==='blob'&&r.ok) data=await r.blob();
+    else{
+      const t=await r.text();
+      if(as==='json'){try{data=JSON.parse(t);}catch(e){data=null;}}
+      else data=t;
+    }
+    if(r.status===401&&!noAuth){showAuth('');throw apiErr('auth');}
+    return {ok:r.ok,status:r.status,data};
+  }catch(e){
+    if(typeof e.code==='string') throw e;
+    throw apiErr(late?'timeout':((signal&&signal.aborted)?'abort':'net'));
+  }finally{
+    clearTimeout(tm);
+    if(signal) signal.removeEventListener('abort',onAb);
+  }
+}
+async function copyText(txt){
+  if(navigator.clipboard&&window.isSecureContext){
+    try{await navigator.clipboard.writeText(txt);return true;}catch(e){}
+  }
+  // Plain HTTP has no clipboard API
+  const ta=document.createElement('textarea');
+  ta.value=txt;ta.setAttribute('readonly','');
+  ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);
+  let ok=false;
+  try{ok=document.execCommand('copy');}catch(e){}
+  ta.remove();
+  return ok;
+}
+function fmtAge(ms){
+  const s=Math.max(0,Math.round(ms/1000));
+  return s<60?s+tr('u_s'):(s<3600?Math.floor(s/60)+tr('u_m'):Math.floor(s/3600)+tr('u_h')+' '+Math.floor((s%3600)/60)+tr('u_m'));
+}
+function updateFresh(){
+  const p=$('p_fresh'),age=lastOkMs?Date.now()-lastOkMs:null;
+  const off=pollFails>=2&&!authLocked&&!otaBusy;
+  p.title=tr('fr_t');
+  p.textContent='● '+(age===null?'--':fmtAge(age));
+  p.className='pill '+(age===null?(off?'bad':''):(off||age>30000?'bad':(age>10000?'warn':'ok')));
+  $('off_bar').classList.toggle('show',off);
+  document.body.classList.toggle('stale',off);
+  if(off) $('off_txt').textContent=age===null?tr('off_none'):tr('off_msg').replace('{age}',fmtAge(age));
+}
+
 // Auth, Navigation & Tabs
 function showAuth(msg){
+  if(authLocked&&!msg) return;
   authLocked=true;
   const ov=$('auth_ov'); ov.classList.add('show'); ov.setAttribute('aria-hidden','false');
   $('a_msg').textContent=msg||'';
@@ -2141,42 +2366,67 @@ async function doLogin(ev){
   const msg=$('a_msg'), btn=$('a_btn');
   msg.textContent='...'; btn.disabled=true;
   try{
-    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('a_user').value.trim(),pass:$('a_pass').value})});
-    const d=await r.json().catch(()=>({ok:false}));
-    if(r.ok&&d.ok){
+    const r=await api('/api/login',{noAuth:true,json:{user:$('a_user').value.trim(),pass:$('a_pass').value}});
+    if(r.ok&&r.data&&r.data.ok){
       hideAuth();
       await pollStatus();
       fetchHistory(histRange);
       const actTab=document.querySelector('.tab.active');
-      if(actTab&&actTab.id==='inv'){fetchInvSettings();if(typeof fetchSchedule==='function')fetchSchedule();}
-      if(actTab&&actTab.id==='cfg') loadConfig();
-      if(actTab&&actTab.id==='sys') loadLogs();
+      if(actTab) loadTab(actTab.id);
       return;
     }
-    msg.textContent=(r.status===429)?tr('auth_rate'):tr('auth_bad');
+    msg.textContent=(r.status===429)?tr('auth_rate'):(r.status===401?tr('auth_bad'):`${tr('err')}: ${httpErr(r)}`);
     $('a_pass').select();
-  }catch(e){msg.textContent=tr('err');}
+  }catch(e){msg.textContent=errText(e);}
   finally{btn.disabled=false;}
 }
 async function doLogout(){
-  try{await fetch('/api/logout',{method:'POST'});}catch(e){}
+  try{
+    const r=await api('/api/logout',{method:'POST',noAuth:true});
+    if(!r.ok) throw apiErr('http');
+  }catch(e){toast(errText(e),'bad');return;}
   $('btn_logout').style.display='none';
   showAuth('');
 }
+// Tabs live in location.hash as "#/bat": the slash keeps the browser from scrolling to the section id
+const TABS=['dash','bat','inv','cfg','sys'];
+function tabFromHash(){const h=location.hash.replace(/^#\/?/,'');return TABS.includes(h)?h:'dash';}
 function showTab(id){
+  if(tabFromHash()===id) activateTab(id);
+  else location.hash='/'+id;
+}
+function activateTab(id){
   closeTip();
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('nav button,.bnav button').forEach(b=>b.classList.toggle('active',b.getAttribute('data-tab')===id));
-  $(id).classList.add('active');
+  const changed=!$(id).classList.contains('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id===id));
+  document.querySelectorAll('nav button,.bnav button').forEach(b=>{
+    const on=b.getAttribute('data-tab')===id;
+    b.classList.toggle('active',on);
+    if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  if(changed) window.scrollTo(0,0);
+  loadTab(id);
+}
+function loadTab(id){
   if(id==='dash') renderHistChart();
+  if(authLocked) return;
   if(id==='cfg') loadConfig();
-  if(id==='inv'){fetchInvSettings();if(typeof fetchSchedule==='function')fetchSchedule();}
+  if(id==='inv'){fetchInvSettings();fetchSchedule();}
   if(id==='sys') loadLogs();
 }
 function goTab(id){showTab(id);}
 function fmtUptime(s){
   const d=Math.floor(s/86400),h=Math.floor((s%86400)/3600),m=Math.floor((s%3600)/60);
   return (d?d+tr('u_d')+' ':'')+h+tr('u_h')+' '+m+tr('u_m')+' '+(s%60)+tr('u_s');
+}
+// playbackRate changes speed without restarting the CSS animation, so dashes never jump
+function flowRate(el,w){
+  if(!el.getAnimations) return;
+  const r=0.45+1.75*Math.sqrt(Math.min(1,Math.abs(w)/3500));
+  el.getAnimations().forEach(a=>{
+    if(Math.abs(a.playbackRate-r)<0.02) return;
+    if(a.updatePlaybackRate) a.updatePlaybackRate(r); else a.playbackRate=r;
+  });
 }
 function setFlow(fid,gid,baseCls,w,dir){
   const el=$(fid),gl=$(gid); const aw=Math.abs(w||0);
@@ -2185,21 +2435,21 @@ function setFlow(fid,gid,baseCls,w,dir){
     gl.setAttribute('class',`pipe-glow ${baseCls}`);
     return;
   }
-  const spd=aw>1500?'spd3':(aw>300?'spd2':'spd1');
-  el.setAttribute('class',`snake ${baseCls} ${spd} ${dir<0?'rev':''}`.trim());
+  el.setAttribute('class',`snake ${baseCls} run${dir<0?' rev':''}`);
+  flowRate(el,aw);
   gl.setAttribute('class',`pipe-glow ${baseCls} active`);
 }
 
 // 24h Interactive Multi-Series HiDPI Canvas Chart
 const SERIES_DEFS=[
-  {k:'pv_w',  lk:'m_pvw',  col:'#f59e0b',ax:'L',unit:'W', dec:0},
-  {k:'load_w',lk:'m_loadw',col:'#b19aff',ax:'L',unit:'W', dec:0},
-  {k:'grid_w',lk:'m_gridw',col:'#6ac9ff',ax:'L',unit:'W', dec:0},
-  {k:'bat_w', lk:'m_batw', col:'#80cc4d',ax:'L',unit:'W', dec:0},
-  {k:'soc',   lk:'m_soc',  col:'#22c55e',ax:'R',unit:'%', dec:0},
-  {k:'bat_v', lk:'m_batv', col:'#38bdf8',ax:'R',unit:'V', dec:2},
-  {k:'delta', lk:'m_delta',col:'#f43f5e',ax:'R',unit:'mV',dec:0},
-  {k:'t_inv', lk:'m_tinv', col:'#fb923c',ax:'R',unit:'°C',dec:0},
+  {k:'pv_w',  lk:'m_pvw',  cv:'--s-pv',   ax:'L',unit:'W', dec:0},
+  {k:'load_w',lk:'m_loadw',cv:'--s-load', ax:'L',unit:'W', dec:0},
+  {k:'grid_w',lk:'m_gridw',cv:'--s-grid', ax:'L',unit:'W', dec:0},
+  {k:'bat_w', lk:'m_batw', cv:'--s-bat',  ax:'L',unit:'W', dec:0},
+  {k:'soc',   lk:'m_soc',  cv:'--s-soc',  ax:'R',unit:'%', dec:0},
+  {k:'bat_v', lk:'m_batv', cv:'--s-batv', ax:'R',unit:'V', dec:2},
+  {k:'delta', lk:'m_delta',cv:'--s-delta',ax:'R',unit:'mV',dec:0},
+  {k:'t_inv', lk:'m_tinv', cv:'--s-tinv', ax:'R',unit:'°C',dec:0},
 ];
 let activeSeries=(()=>{try{const s=JSON.parse(localStorage.getItem('jsd_series')||'null');if(Array.isArray(s)&&s.length)return s;}catch(e){}return ['pv_w','load_w','bat_w','soc'];})();
 let solarVis=(appPrefs.pv_mode==='always')||(appPrefs.pv_mode!=='hide'&&localStorage.getItem('jsd_pv_vis')==='1');
@@ -2237,8 +2487,8 @@ function renderSeriesChips(){
     const b=document.createElement('button'); b.type='button';
     const on=activeSeries.includes(s.k);
     b.className='chip'+(on?' active':'');
-    b.style.setProperty('--sc',s.col);
-    const dt=document.createElement('i'); dt.className='dot'; dt.style.background=s.col;
+    b.style.setProperty('--sc',`var(${s.cv})`);
+    const dt=document.createElement('i'); dt.className='dot'; dt.style.background=`var(${s.cv})`;
     b.append(dt,document.createTextNode(tr(s.lk)));
     b.onclick=()=>{
       if(activeSeries.includes(s.k)){
@@ -2266,31 +2516,50 @@ function mapHistPts(arr,up_s){
     t_inv:(a[8]!==-128&&a[8]>-40&&a[8]<150)?a[8]:null
   }));
 }
+// Live points join the server's 30 s grid instead of the 3 s poll rhythm
+function pushLivePt(arr,pt){
+  const l=arr[arr.length-1];
+  if(l&&pt.t-l.t<30000) return;
+  arr.push(pt);
+  while(arr.length>2&&arr[0].t<pt.t-1830000) arr.shift();
+}
+function isVmRange(r){return r==='7d'||r==='30d';}
+function histTick(){
+  if(document.hidden||authLocked||otaBusy) return;
+  if(isVmRange(histRange)&&Date.now()-vmLastMs<420000) return; // VM ranges refresh every ~7 min
+  fetchHistory(histRange);
+}
 async function fetchHistory(rng){
-  if(authLocked) return;
-  if(rng==='7d'||rng==='30d'){await fetchVmHistory(rng);return;}
+  if(authLocked||otaBusy) return;
+  if(histAc) histAc.abort();
+  const ac=histAc=new AbortController();
+  if(isVmRange(rng)){await fetchVmHistory(rng,ac);return;}
   try{
-    const r=await fetch('/api/history?range='+encodeURIComponent(rng||'24h'));
-    if(!r.ok) return;
-    const d=await r.json();
+    const r=await api('/api/history?range='+encodeURIComponent(rng),{signal:ac.signal,timeout:12000});
+    if(ac!==histAc||rng!==histRange) return;
+    if(!r.ok||!r.data) throw apiErr('http');
+    const d=r.data;
     const mapped=mapHistPts(d.pts||[],d.uptime_s);
     if(rng==='30m') spark30=mapped.slice();
-    histPts=mapped;
+    histPts=mapped; histLoad=false; histErr='';
     renderHistChart();
     if(rng==='30m'||spark30.length<2){
       if(rng!=='30m') fetchSpark30();
       else renderAllSparks();
     }
-  }catch(e){}
+  }catch(e){
+    if(e.code==='abort'||ac!==histAc||rng!==histRange) return;
+    histLoad=false; histErr='ch_err';
+    renderHistChart();
+  }
 }
 async function fetchSpark30(){
   try{
-    const r=await fetch('/api/history?range=30m');
-    if(!r.ok) return;
-    const d=await r.json();
-    spark30=mapHistPts(d.pts||[],d.uptime_s);
+    const r=await api('/api/history?range=30m');
+    if(!r.ok||!r.data) return;
+    spark30=mapHistPts(r.data.pts||[],r.data.uptime_s);
     renderAllSparks();
-  }catch(e){}
+  }catch(e){console.warn('spark30:',e.code||e);}
 }
 function renderAllSparks(){
   const src=spark30.length>=2?spark30:histPts;
@@ -2303,6 +2572,7 @@ function setRange(r,btn){
   histRange=r;
   document.querySelectorAll('#rng_grp .chip').forEach(c=>c.classList.toggle('active',c.dataset.r===r));
   if(btn) btn.classList.add('active');
+  histPts=[]; histLoad=true; histErr='';
   resetHistZoom();
   fetchHistory(r);
 }
@@ -2340,8 +2610,9 @@ function renderHistChart(){
   const pts=histPts;
   if(pts.length<2){
     ctx.fillStyle=mutCol;ctx.font='12px sans-serif';ctx.textAlign='center';
-    ctx.fillText('Collecting history...',W/2,H/2);
-    $('chart_meta').textContent=`${pts.length} ${tr('w_pts')}`;
+    ctx.fillText(tr(histErr||(histLoad?'ch_load':'ch_collect')),W/2,H/2);
+    $('chart_meta').textContent=`${histRange} · ${pts.length} ${tr('w_pts')}`;
+    $('chart_tip').style.display='none';
     return;
   }
   const i0=Math.max(0,Math.floor(histZoom.s*(pts.length-1)));
@@ -2366,7 +2637,7 @@ function renderHistChart(){
   const [lMn,lMx]=rangeOf('L'),[rMn,rMx]=rangeOf('R');
 
   ctx.strokeStyle=bdCol;ctx.lineWidth=1;ctx.setLineDash([4,4]);
-  ctx.font='10.5px sans-serif';ctx.fillStyle=mutCol;
+  ctx.font='11px sans-serif';ctx.fillStyle=mutCol;
   for(let g=0;g<=4;g++){
     const y=padT+(pH*g)/4;
     ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
@@ -2392,7 +2663,7 @@ function renderHistChart(){
 
   for(const s of act){
     const [mn,mx]=s.ax==='L'?[lMn,lMx]:[rMn,rMx];
-    ctx.strokeStyle=s.col;ctx.lineWidth=2;ctx.beginPath();
+    ctx.strokeStyle=cs.getPropertyValue(s.cv).trim()||accCol;ctx.lineWidth=2;ctx.beginPath();
     let started=false;
     view.forEach((p,idx)=>{
       const v=p[s.k];if(v===null||isNaN(v)){started=false;return;}
@@ -2403,7 +2674,7 @@ function renderHistChart(){
     ctx.stroke();
   }
 
-  $('chart_meta').textContent=`${histRange} · ${view.length} ${tr('w_pts')}`;
+  $('chart_meta').textContent=`${histRange} · ${view.length} ${tr('w_pts')}`+(histErr?` · ${tr(histErr)}`:'');
 
   if(histZoom.hover>=0&&histZoom.hover<view.length){
     const hi=histZoom.hover,pt=view[hi];
@@ -2414,7 +2685,7 @@ function renderHistChart(){
     const hd=document.createElement('div');hd.style.fontWeight='700';hd.style.color=mutCol;hd.textContent=fmtHM(pt.t);tip.appendChild(hd);
     act.forEach(s=>{
       const v=pt[s.k];if(v===null||isNaN(v))return;
-      const row=document.createElement('div');row.style.color=s.col;row.style.fontWeight='700';
+      const row=document.createElement('div');row.style.color=`var(${s.cv})`;row.style.fontWeight='700';
       row.textContent=`${tr(s.lk)}: ${v.toFixed(s.dec)} ${s.unit}`;tip.appendChild(row);
     });
     tip.style.display='block';
@@ -2446,11 +2717,52 @@ function ensureCells(count){
     top.append(num,res);
     const cv=document.createElement('div');cv.className='cv';
     const mv=document.createElement('div');mv.className='cres';
-    inf.append(top,cv,mv);
+    const dv=document.createElement('div');dv.className='cdev';
+    const dvb=document.createElement('i');dv.appendChild(dvb);
+    inf.append(top,cv,mv,dv);
     el.append(cb,inf);
     box.appendChild(el);
-    cellNodes.push({el,bar,num,res,cv,mv});
+    cellNodes.push({el,bar,num,res,cv,mv,dvb});
   }
+}
+function setCellMode(m){
+  cellMode=(m==='dev'?'dev':'v');
+  localStorage.setItem('jsd_cell_mode',cellMode);
+  applyCellMode();
+  if(lastStatus) renderCells(lastStatus.bms);
+}
+function applyCellMode(){
+  const dev=cellMode==='dev';
+  $('b_cells').classList.toggle('dev',dev);
+  $('cm_v').classList.toggle('active',!dev);
+  $('cm_d').classList.toggle('active',dev);
+}
+function renderCells(b){
+  const cells=b.cells||[],dev=cellMode==='dev';
+  ensureCells(cells.length);
+  const lg=$('cells_legend');
+  if(!cells.length){lg.textContent='';return;}
+  const avg=cells.reduce((a,c)=>a+c.mv,0)/cells.length;
+  const span=Math.max(10,...cells.map(c=>Math.abs(c.mv-avg)));
+  lg.textContent=`${cells.length}S · ${tr('c_avg')} ${(avg/1000).toFixed(3)}V · Min #${b.min_idx} (${b.min_mv}mV) · Max #${b.max_idx} (${b.max_mv}mV) · Δ ${b.delta_mv}mV`;
+  lg.style.color=b.delta_mv>60?'var(--bad)':(b.delta_mv>30?'var(--warn)':'');
+  cells.forEach((c,idx)=>{
+    const n=cellNodes[idx]; if(!n) return;
+    const isMin=c.i===b.min_idx,isMax=!isMin&&c.i===b.max_idx;
+    const isBal=(b.bal_act>0)&&(isMin||isMax);
+    const pct=Math.max(0,Math.min(100,((c.mv-2500)/1150)*100));
+    const d=c.mv-avg,dTxt=`${d>=0?'+':'−'}${Math.abs(d).toFixed(1)} mV`,w=Math.abs(d)/span*50;
+    n.el.className='cell '+(isMin?'min ':(isMax?'max ':''))+(isBal?'bal':'');
+    n.bar.style.height=pct.toFixed(0)+'%';
+    n.bar.style.background=c.mv<3000?'var(--bad)':(isMax?'var(--acc)':'var(--bat)');
+    n.num.textContent=`C${c.i}${isMin?' MIN':(isMax?' MAX':'')}${isBal?(isMax?' ↑':' ↓'):''}`;
+    n.res.textContent=`${c.mohm}mΩ`;
+    n.cv.textContent=dev?dTxt:`${(c.mv/1000).toFixed(3)}V`;
+    n.mv.textContent=dev?`${(c.mv/1000).toFixed(3)} V`:`${c.mv} mV`;
+    n.dvb.style.width=w.toFixed(1)+'%';
+    n.dvb.style.left=(d>=0?50:50-w).toFixed(1)+'%';
+    n.dvb.style.background=isMin?'var(--warn)':(isMax?'var(--acc)':'var(--bat)');
+  });
 }
 
 function renderBmsDiag(b){
@@ -2484,10 +2796,10 @@ function renderBmsDiag(b){
     h.style.display='none';
   }
 }
-function copyBmsDiag(){
+async function copyBmsDiag(){
   if(!lastStatus) return;
   const payload=JSON.stringify({ver:lastStatus.version,sys:lastStatus.sys,bms:lastStatus.bms},null,2);
-  if(navigator.clipboard) navigator.clipboard.writeText(payload).then(()=>alert(tr('bd_copied'))).catch(()=>{});
+  if(await copyText(payload)) toast(tr('bd_copied'),'ok'); else toast(tr('cp_err'),'bad');
 }
 
 function renderAll(d){
@@ -2553,8 +2865,8 @@ function renderAll(d){
     const chgW=batW>20?Math.round(batW):0;
     const selfW=Math.max(0,Math.round(gridInW-loadW-chgW));
     $('n_byp_txt').textContent=`${tr('w_bypass')} · ${loadW} W →`;
-    const bSpd=loadW>=12?(loadW>1500?'spd3':(loadW>300?'spd2':'spd1')):'idle';
-    $('ibyp_line').setAttribute('class',`ibyp-line ${bSpd}`);
+    $('ibyp_line').setAttribute('class','ibyp-line '+(loadW>=12?'run':'idle'));
+    flowRate($('ibyp_line'),loadW);
     $('ibyp_glow').style.opacity=loadW>=12?'.24':'.08';
     $('n_inv_eff').textContent=chgW>0?`${tr('chg')} +${chgW}W · ${tr('w_self')} ~${selfW}W`:(gridInW>=10?`${tr('w_self')}: ~${selfW} W`:'');
   }else{
@@ -2606,7 +2918,7 @@ function renderAll(d){
   $('k_grid_today').textContent=`${(i.grid_import_today||0).toFixed(2)} kWh`;
   $('k_grid_tot').textContent=`${tr('w_feed')}: ${(i.grid_feedin_today||0).toFixed(2)} kWh · ${tr('w_tot')}: ${(i.grid_import_total||0).toFixed(1)} kWh`;
   $('k_bat_v').textContent=`${batV.toFixed(2)} V`+(batSoc!==null?` · ${socV.toFixed(0)}%`:'');
-  $('k_bat_sub').textContent=b.online?`Delta ${b.delta_mv} mV · ${tr('w_bal')} ${b.bal_a.toFixed(2)} A`:tr('w_bms_off');
+  $('k_bat_sub').textContent=b.online?`${tr('w_delta')} ${b.delta_mv} mV · ${tr('w_bal')} ${b.bal_a.toFixed(2)} A`:tr('w_bms_off');
 
   const pk=d.peaks||{};
   const showPk=(elId,arr)=>{
@@ -2651,22 +2963,8 @@ function renderAll(d){
   $('b_temps').textContent=`${b.t_mos??'--'} / ${b.t1??'--'} / ${b.t2??'--'} °C`;
   $('b_link').textContent=`${b.ok} / ${b.err}`;
   $('b_err').textContent=decodeErrMask(b.err_mask);
-  $('cells_legend').textContent=b.cell_count?`${b.cell_count}S · Min #${b.min_idx} (${b.min_mv}mV) · Max #${b.max_idx} (${b.max_mv}mV)`:'';
   renderBmsDiag(b);
-
-  ensureCells(b.cells.length);
-  b.cells.forEach((c,idx)=>{
-    const n=cellNodes[idx]; if(!n) return;
-    const pct=Math.max(0,Math.min(100,((c.mv-2500)/1150)*100));
-    const isBal=(b.bal_act>0)&&(c.i===b.min_idx||c.i===b.max_idx);
-    n.el.className='cell '+(c.i===b.min_idx?'min ':(c.i===b.max_idx?'max ':''))+(isBal?'bal':'');
-    n.bar.style.height=pct.toFixed(0)+'%';
-    n.bar.style.background=c.mv<3000?'var(--bad)':(c.i===b.max_idx?'var(--acc)':'var(--bat)');
-    n.num.textContent=`C${c.i}${isBal?(c.i===b.max_idx?' ↑':' ↓'):''}`;
-    n.res.textContent=`${c.mohm}mΩ`;
-    n.cv.textContent=`${(c.mv/1000).toFixed(3)}V`;
-    n.mv.textContent=`${c.mv} mV`;
-  });
+  renderCells(b);
 
   const bc=b.cfg;
   if(bc&&bc.valid){
@@ -2718,16 +3016,16 @@ function renderAll(d){
 }
 
 async function pollStatus(){
-  if(document.hidden||authLocked) return;
+  if(document.hidden||authLocked||otaBusy||pollBusy) return;
+  pollBusy=true;
   try{
-    const r=await fetch('/api/status');
-    if(r.status===401){showAuth('');return;}
-    if(!r.ok) return;
-    const d=await r.json(); lastStatus=d;
+    const r=await api('/api/status',{timeout:8000});
+    if(!r.ok||!r.data||!r.data.sys) throw apiErr('http');
+    const d=r.data; lastStatus=d; lastOkMs=Date.now(); pollFails=0;
     const b=d.bms,i=d.inv;
     if(b.online||i.online){
       const pt={
-        t:Date.now(),
+        t:(d.sys.epoch_s>1700000000)?d.sys.epoch_s*1000:Date.now(),
         bat_v:b.online?b.v:i.bat_v,
         delta:b.online?b.delta_mv:0,
         bat_w:b.online?b.w:i.bat_w,
@@ -2737,27 +3035,52 @@ async function pollStatus(){
         soc:b.online?b.soc:i.bat_soc,
         t_inv:i.temps_ok?i.t_inv:null
       };
-      spark30.push(pt); if(spark30.length>120) spark30.shift();
-      if(histRange==='30m'){histPts.push(pt); if(histPts.length>120) histPts.shift();}
+      pushLivePt(spark30,pt);
+      if(histRange==='30m'&&!histLoad) pushLivePt(histPts,pt);
     }
-    renderAll(d);
-  }catch(e){console.error(e);}
+    try{renderAll(d);}catch(e){console.error(e);} // a render bug must not look like an offline bridge
+  }catch(e){
+    if(e.code!=='auth'&&e.code!=='ota') pollFails++;
+  }finally{
+    pollBusy=false;
+    updateFresh();
+  }
+}
+function schedulePoll(ms){
+  clearTimeout(pollTimer);
+  pollTimer=setTimeout(async()=>{await pollStatus();schedulePoll(pollFails>=3?6000:3000);},ms);
 }
 
 async function submitInvWrite(label,key,addr,oldDisp,newDisp,newRaw,extraWarn){
+  if(invWriting){toast(tr('wr_pend'),'warn');return;}
   const hdr=extraWarn?(extraWarn+'\n\n'):'';
-  if(!confirm(`${hdr}${tr('wr_cfm')}\n${label} (0x${addr.toString(16).toUpperCase()}): ${oldDisp} -> ${newDisp}?`)) return;
+  if(!await askConfirm({title:tr('wr_cfm'),body:`${hdr}${label} (0x${addr.toString(16).toUpperCase()})\n${oldDisp} → ${newDisp}`,yes:tr(extraWarn?'btn_pwr_off':'btn_set'),danger:!!extraWarn})) return;
+  if(invWriting) return;
+  invWriting=true;
   const msg=$('inv_wr_msg'); msg.textContent=tr('wr_pend'); msg.style.color='var(--acc)';
   try{
-    const r=await fetch('/api/inverter/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,raw:newRaw})});
-    const j=await r.json().catch(()=>({ok:false,err:'HTTP '+r.status}));
-    if(!r.ok||!j.ok){msg.textContent=`${tr('err')}: ${j.err||r.status}`;msg.style.color='var(--bad)';return;}
-    for(let k=0;k<25;k++){
-      await new Promise(rs=>setTimeout(rs,400));
-      const sr=await fetch('/api/inverter/settings'); if(!sr.ok) continue;
-      const d=await sr.json(); lastInvCfg=d;
+    let j;
+    try{
+      const r=await api('/api/inverter/settings',{json:{key,raw:newRaw}});
+      if(!r.ok||!r.data||!r.data.ok){msg.textContent=`${tr('err')}: ${httpErr(r)}`;msg.style.color='var(--bad)';return;}
+      j=r.data;
+    }catch(e){
+      // The request may have reached the bridge even though the reply was lost
+      const lost=e.code==='net'||e.code==='timeout';
+      msg.textContent=lost?tr('wr_unk'):errText(e);msg.style.color=lost?'var(--warn)':'var(--bad)';
+      return;
+    }
+    const tEnd=Date.now()+30000;
+    for(let k=0;k<25&&Date.now()<tEnd;k++){
+      await sleep(400);
+      let sr;
+      try{sr=await api('/api/inverter/settings',{timeout:4000});}
+      catch(e){if(e.code==='auth'||e.code==='ota') break;continue;}
+      if(!sr.ok||!sr.data) continue;
+      const d=sr.data; lastInvCfg=d;
       const lw=d.last_write;
       if(lw&&lw.req_id===j.req_id&&lw.state!==1){
+        if(lw.state===2||lw.state===3) invClearDirty(key);
         renderInvSettings(d);
         if(lw.state===2){msg.textContent=`${tr('wr_ok')}${lw.side_effects?` (${lw.side_effects} ${tr('wr_side')})`:''}`;msg.style.color='var(--ok)';pollStatus();}
         else if(lw.state===3){msg.textContent=tr('wr_noop');msg.style.color='var(--mut)';}
@@ -2768,7 +3091,11 @@ async function submitInvWrite(label,key,addr,oldDisp,newDisp,newRaw,extraWarn){
       }
     }
     msg.textContent=tr('wr_unk'); msg.style.color='var(--warn)';
-  }catch(e){msg.textContent=tr('err');msg.style.color='var(--bad)';}
+  }finally{invWriting=false;}
+}
+// Drops the "edited" mark of one parameter, or of all of them when key is omitted
+function invClearDirty(key){
+  document.querySelectorAll('#inv_set_body [data-dirty]').forEach(el=>{if(!key||el.dataset.k===key) delete el.dataset.dirty;});
 }
 function revertLastWrite(){
   if(!lastInvCfg||!lastInvCfg.audit) return;
@@ -2918,6 +3245,15 @@ function renderInvSettings(data){
   const yn=v=>v?tr('w_on'):tr('w_off');
   const ynO=[[0,tr('w_off')],[1,tr('w_on')]];
   const vMul=is48?2:1;
+  // Unsaved edits survive re-rendering (tab switch, language change, background refresh)
+  const keep={};
+  box.querySelectorAll('[data-dirty]').forEach(el=>{keep[el.dataset.k]=el.value;});
+  const track=(el,key)=>{
+    const mark=()=>{el.dataset.dirty='1';el.classList.add('dirty');};
+    el.dataset.k=key;
+    if(keep[key]!==undefined){el.value=keep[key];mark();}
+    el.addEventListener('input',mark);
+  };
   const CAN_OVRD=new Set(['bat_bulk_v','bat_float_v','ac_chg_a','max_chg_idx','bat_low_v','bat_shut_v']);
 
   const mkSetBtn=(onClk)=>{
@@ -2942,6 +3278,7 @@ function renderInvSettings(data){
         if(val===curRaw) op.selected=true;
         s.appendChild(op);
       }
+      track(s,r.key);
       const oldLbl=(opts.find(o=>o[0]===curRaw)||[0,curRaw])[1];
       ed.append(s,mkSetBtn(()=>{
         const nv=+s.value, nl=s.options[s.selectedIndex].textContent;
@@ -2952,6 +3289,7 @@ function renderInvSettings(data){
       const sc=r.sc||1; inp.min=String(r.mn); inp.max=String(r.mx); inp.step=String(r.st||1);
       const curD=sc>1?(curRaw/sc).toFixed(1):String(curRaw);
       inp.value=curD;
+      track(inp,r.key);
       ed.append(inp,mkSetBtn(()=>{
         const v=parseFloat(inp.value); if(isNaN(v)) return;
         const nr=Math.round(v*sc);
@@ -2962,6 +3300,7 @@ function renderInvSettings(data){
       inp.min=String(r.mn); inp.max=String(r.mx); inp.step='1'; inp.placeholder='OFF';
       const curD=curRaw===65521?tr('w_off'):(curRaw+'%');
       inp.value=curRaw===65521?'':String(curRaw);
+      track(inp,r.key);
       const offB=document.createElement('button');offB.type='button';offB.className='btn sec sm';offB.textContent=tr('w_off');
       offB.disabled=!canEdit;
       offB.onclick=()=>submitInvWrite(tr(r.lk),r.key,r.addr,curD,tr('w_off'),65521);
@@ -3072,14 +3411,29 @@ function renderInvSettings(data){
     aud.appendChild(ac);
   }else{aud.style.display='none';}
 }
-async function fetchInvSettings(){
-  try{const r=await fetch('/api/inverter/settings'); if(r.status===401){showAuth('');return;} if(!r.ok) return; lastInvCfg=await r.json(); renderInvSettings(lastInvCfg); if(lastStatus) renderBatteryTime(lastStatus);}catch(e){}
+async function fetchInvSettings(force){
+  try{
+    const r=await api('/api/inverter/settings');
+    if(!r.ok||!r.data) throw apiErr('http');
+    lastInvCfg=r.data;
+    if(force) invClearDirty();
+    renderInvSettings(lastInvCfg);
+    if(lastStatus) renderBatteryTime(lastStatus);
+  }catch(e){if(e.code!=='auth') toast(errText(e),'bad');}
 }
 async function refreshInvSettings(){
-  try{await fetch('/api/inverter/settings/refresh',{method:'POST'}); setTimeout(fetchInvSettings,1400);}catch(e){}
+  try{
+    const r=await api('/api/inverter/settings/refresh',{method:'POST'});
+    if(!r.ok){toast(`${tr('err')}: ${httpErr(r)}`,'bad');return;}
+    $('inv_wr_msg').textContent='';
+    setTimeout(()=>fetchInvSettings(true),1400);
+  }catch(e){if(e.code!=='auth') toast(errText(e),'bad');}
 }
 async function toggleBlePause(){
-  await fetch('/api/ble/pause',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seconds:blePaused?0:300})});
+  try{
+    const r=await api('/api/ble/pause',{json:{seconds:blePaused?0:300}});
+    if(!r.ok) toast(`${tr('err')}: ${httpErr(r)}`,'bad');
+  }catch(e){if(e.code!=='auth') toast(errText(e),'bad');}
   pollStatus();
 }
 function onTzPreset(){
@@ -3092,11 +3446,42 @@ function syncTzPreset(){
   const m=Array.from(sel.options).some(o=>o.value===cur&&o.value!=='__custom__');
   sel.value=m?cur:'__custom__';
 }
-async function loadConfig(){
-  const r=await fetch('/api/config'); if(r.status===401){showAuth('');return;} if(!r.ok) return;
-  const c=await r.json();
-  $('c_ssid').value=c.wifi_ssid||''; $('c_wpass').value=c.has_wifi_pass?'__KEEP__':'';
-  $('c_host').value=c.hostname||'jsdsolar'; $('c_appass').value=c.has_ap_pass?'__KEEP__':'';
+// Secrets are never placed into the inputs: an empty field means "keep", erasing needs the checkbox
+const PASS_F={c_wpass:'has_wifi_pass',c_appass:'has_ap_pass',c_push_sec:'has_push_secret',c_web_pass:'has_web_pass'};
+function setPassPh(){
+  Object.keys(PASS_F).forEach(id=>{
+    const el=$(id),ck=$(id+'_clr'),has=!!cfgHas[id];
+    el.placeholder=tr(has?'ph_keep':(id==='c_web_pass'?'ph_wpass_empty':'ph_unset'));
+    $(id+'_cw').style.display=has?'flex':'none';
+    if(!has) ck.checked=false;
+    el.disabled=ck.checked;
+  });
+}
+function onPassClr(id){if($(id+'_clr').checked) $(id).value='';setPassPh();}
+function passOut(id){return $(id+'_clr').checked?'':($(id).value||(cfgHas[id]?'__KEEP__':''));}
+function resetPassFields(){Object.keys(PASS_F).forEach(id=>{$(id).value='';$(id+'_clr').checked=false;});setPassPh();}
+function setCfgDirty(v){cfgDirty=v;$('cfg_dirty').style.display=v?'inline':'none';}
+['input','change'].forEach(ev=>$('cfg').addEventListener(ev,()=>{if(cfgLoaded) setCfgDirty(true);}));
+async function loadConfig(force){
+  if(cfgLoaded&&cfgDirty&&!force) return;
+  const msg=$('cfg_msg');
+  let c;
+  try{
+    const r=await api('/api/config');
+    if(!r.ok||!r.data) throw apiErr('http');
+    c=r.data;
+  }catch(e){
+    if(e.code==='auth') return;
+    msg.style.color='var(--bad)';
+    msg.textContent=cfgLoaded?errText(e):`${tr('cfg_lerr')} (${errText(e)})`;
+    return;
+  }
+  if(cfgLoaded&&cfgDirty&&!force) return; // edited while the request was in flight
+  msg.textContent='';
+  Object.keys(PASS_F).forEach(id=>{cfgHas[id]=!!c[PASS_F[id]];});
+  resetPassFields();
+  $('c_ssid').value=c.wifi_ssid||'';
+  $('c_host').value=c.hostname||'jsdsolar';
   $('c_tz_posix').value=c.tz_posix||'EET-2EEST,M3.5.0/3,M10.5.0/4'; syncTzPreset();
   $('c_bms_en').checked=!!c.bms_enabled; $('c_bms_mac').value=c.bms_mac||'';
   $('c_bms_atype').value=c.bms_addr_type; $('c_bms_proto').value=c.bms_proto;
@@ -3106,15 +3491,18 @@ async function loadConfig(){
   $('c_push_en').checked=!!c.push_enabled; $('c_push_url').value=c.push_url||'';
   $('c_push_meth').value=c.push_method; $('c_push_int').value=c.push_interval_s;
   $('c_push_auth').value=c.push_auth_type; $('c_push_usr').value=c.push_user||'';
-  $('c_push_sec').value=c.has_push_secret?'__KEEP__':''; $('c_push_insec').checked=!!c.push_insecure_tls;
-  $('c_web_usr').value=c.web_user||'admin'; $('c_web_pass').value=c.has_web_pass?'__KEEP__':'';
-  $('c_web_pass').placeholder=tr('ph_wpass_empty');
+  $('c_push_insec').checked=!!c.push_insecure_tls;
+  $('c_web_usr').value=c.web_user||'admin';
   $('c_inv_wr').checked=!!c.inv_write_enabled;
+  cfgLoaded=true; setCfgDirty(false);
+  $('btn_cfg_save').disabled=false;
 }
 async function saveConfig(){
-  const msg=$('cfg_msg'); msg.textContent='...'; msg.style.color='var(--acc)';
+  if(!cfgLoaded){toast(tr('cfg_lerr'),'bad');return;}
+  if($('c_web_pass_clr').checked&&!await askConfirm({body:tr('cfm_webclr'),yes:tr('pw_off'),danger:true})) return;
+  const msg=$('cfg_msg'),btn=$('btn_cfg_save'); msg.textContent=tr('sc_saving'); msg.style.color='var(--acc)';
   const payload={
-    wifi_ssid:$('c_ssid').value.trim(),wifi_pass:$('c_wpass').value,hostname:$('c_host').value.trim(),ap_pass:$('c_appass').value,
+    wifi_ssid:$('c_ssid').value.trim(),wifi_pass:passOut('c_wpass'),hostname:$('c_host').value.trim(),ap_pass:passOut('c_appass'),
     tz_posix:$('c_tz_posix').value.trim(),
     bms_enabled:$('c_bms_en').checked,bms_mac:$('c_bms_mac').value.trim(),bms_addr_type:+$('c_bms_atype').value,
     bms_proto:+$('c_bms_proto').value,bms_mode:+$('c_bms_mode').value,bms_poll_s:+$('c_bms_poll').value,
@@ -3122,13 +3510,21 @@ async function saveConfig(){
     modbus_wifi_icon:$('c_mb_wicon').checked,modbus_time_sync:$('c_mb_tsync').checked,
     push_enabled:$('c_push_en').checked,push_url:$('c_push_url').value.trim(),push_method:+$('c_push_meth').value,
     push_interval_s:+$('c_push_int').value,push_auth_type:+$('c_push_auth').value,push_user:$('c_push_usr').value.trim(),
-    push_secret:$('c_push_sec').value,push_insecure_tls:$('c_push_insec').checked,
-    web_user:$('c_web_usr').value.trim(),web_pass:$('c_web_pass').value,inv_write_enabled:$('c_inv_wr').checked
+    push_secret:passOut('c_push_sec'),push_insecure_tls:$('c_push_insec').checked,
+    web_user:$('c_web_usr').value.trim(),web_pass:passOut('c_web_pass'),inv_write_enabled:$('c_inv_wr').checked
   };
-  const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-  if(r.status===401){showAuth('');return;}
-  const res=await r.json().catch(()=>({ok:false,err:'HTTP '+r.status}));
-  if(!(r.ok&&res.ok)){msg.style.color='var(--bad)';msg.textContent=`${tr('err')}: ${res.err||r.status}`;return;}
+  let res;
+  btn.disabled=true;
+  try{
+    const r=await api('/api/config',{json:payload,timeout:15000});
+    if(!r.ok||!r.data||!r.data.ok){msg.style.color='var(--bad)';msg.textContent=`${tr('err')}: ${httpErr(r)}`;return;}
+    res=r.data;
+  }catch(e){msg.style.color='var(--bad)';msg.textContent=errText(e);return;}
+  finally{btn.disabled=false;}
+  const sent={c_wpass:payload.wifi_pass,c_appass:payload.ap_pass,c_push_sec:payload.push_secret,c_web_pass:payload.web_pass};
+  Object.keys(sent).forEach(id=>{if(sent[id]!=='__KEEP__') cfgHas[id]=!!sent[id];});
+  resetPassFields();
+  setCfgDirty(false);
   if(payload.inv_write_enabled&&!payload.web_pass){msg.style.color='var(--warn)';msg.textContent=tr('saved_need_pass');}
   else if(payload.inv_write_enabled&&payload.web_pass&&payload.web_pass!=='__KEEP__'){msg.style.color='var(--ok)';msg.textContent=tr('saved_pass_ok');}
   else{msg.style.color='var(--acc)';msg.textContent=res.wifi_reconnecting?tr('saved_wifi'):tr('saved');}
@@ -3147,55 +3543,176 @@ function fillList(box,items,renderRow,onPick){
 }
 async function scanWifi(){
   const box=$('wifi_list'); box.style.display='block'; box.textContent=tr('scanning');
-  const r=await fetch('/api/wifi/scan'); if(!r.ok){box.textContent='HTTP '+r.status;return;}
-  const list=await r.json();
+  let list;
+  try{
+    const r=await api('/api/wifi/scan',{timeout:20000});
+    if(!r.ok||!Array.isArray(r.data)){box.textContent=`${tr('err')}: ${httpErr(r)}`;return;}
+    list=r.data;
+  }catch(e){box.textContent=errText(e);return;}
   fillList(box,list,(row,x)=>{
     const b=document.createElement('b');b.textContent=x.ssid||tr('hidden_ap');
     const s=document.createElement('span');s.textContent=x.rssi+' dBm';
     row.append(b,s);
-  },x=>{$('c_ssid').value=x.ssid||'';});
+  },x=>{$('c_ssid').value=x.ssid||'';if(cfgLoaded)setCfgDirty(true);$('c_wpass').focus();});
 }
 async function scanBle(){
   const box=$('ble_list'); box.style.display='block'; box.textContent=tr('scanning');
-  const pr=await fetch('/api/ble/scan',{method:'POST'}); if(!pr.ok){box.textContent=`${tr('busy')} / HTTP ${pr.status}`;return;}
-  setTimeout(async()=>{
-    const r=await fetch('/api/ble/scan'); if(!r.ok) return;
-    const d=await r.json();
-    fillList(box,d.devices||[],(row,x)=>{
-      const l=document.createElement('span');l.textContent=`${x.jk?'[JK] ':''}${x.name||tr('no_name')} (${x.mac})`;
-      const s=document.createElement('span');s.textContent=x.rssi+' dBm';
-      row.append(l,s);
-    },x=>{$('c_bms_mac').value=x.mac;$('c_bms_atype').value=x.atype;});
-  },5300);
+  let d=null;
+  try{
+    const pr=await api('/api/ble/scan',{method:'POST'});
+    if(!pr.ok||!pr.data||!pr.data.ok){box.textContent=`${tr('busy')} (${httpErr(pr)})`;return;}
+    await sleep(5200);
+    for(let k=0;k<6;k++){
+      const r=await api('/api/ble/scan');
+      if(r.ok&&r.data) d=r.data;
+      if(d&&!d.scanning) break;
+      await sleep(1000);
+    }
+  }catch(e){box.textContent=errText(e);return;}
+  if(!d){box.textContent=tr('err');return;}
+  fillList(box,d.devices||[],(row,x)=>{
+    const l=document.createElement('span');l.textContent=`${x.jk?'[JK] ':''}${x.name||tr('no_name')} (${x.mac})`;
+    const s=document.createElement('span');s.textContent=x.rssi+' dBm';
+    row.append(l,s);
+  },x=>{$('c_bms_mac').value=x.mac;$('c_bms_atype').value=x.atype;if(cfgLoaded)setCfgDirty(true);});
 }
 async function testPush(){
-  $('push_msg').textContent='...';
-  const r=await fetch('/api/push/test',{method:'POST'});
-  const d=await r.json().catch(()=>({ok:false,status:r.status}));
-  $('push_msg').textContent=(r.ok&&d.ok)?`${tr('push_ok')} (HTTP ${d.status})`:`${tr('push_fail')} (${d.status})`;
+  const m=$('push_msg'); m.textContent='...';
+  try{
+    const r=await api('/api/push/test',{method:'POST',timeout:30000});
+    m.textContent=(r.ok&&r.data&&r.data.ok)?`${tr('push_ok')} (HTTP ${r.data.status})`:`${tr('push_fail')} (${r.data&&r.data.status!==undefined?r.data.status:httpErr(r)})`;
+  }catch(e){m.textContent=errText(e);}
 }
-async function loadLogs(){const r=await fetch('/api/logs'); if(r.status===401){showAuth('');return;} if(r.ok) $('logs_pre').textContent=await r.text();}
+let logBusy=false;
+async function loadLogs(auto){
+  if(logBusy) return;
+  logBusy=true;
+  try{
+    const r=await api('/api/logs',{as:'text'});
+    if(!r.ok) throw apiErr('http');
+    $('logs_pre').textContent=r.data;
+  }catch(e){if(!auto&&e.code!=='auth') toast(errText(e),'bad');}
+  finally{logBusy=false;}
+}
 $('log_auto').addEventListener('change',e=>{
   clearInterval(logTimer);
-  if(e.target.checked) logTimer=setInterval(()=>{if($('sys').classList.contains('active')&&!document.hidden) loadLogs();},3000);
+  if(e.target.checked) logTimer=setInterval(()=>{if($('sys').classList.contains('active')&&!document.hidden&&!authLocked&&!otaBusy) loadLogs(true);},3000);
 });
 async function postAct(url,msg){
-  const r=await fetch(url,{method:'POST'});
-  alert(r.ok?msg:(`${tr('err')} HTTP ${r.status}`));
+  try{
+    const r=await api(url,{method:'POST',timeout:12000});
+    if(r.ok) toast(msg,'ok'); else toast(`${tr('err')}: ${httpErr(r)}`,'bad');
+  }catch(e){if(e.code!=='auth') toast(errText(e),'bad');}
 }
-function uploadOta(){
-  const f=$('ota_file').files[0]; if(!f) return alert(tr('sel_bin'));
-  const xhr=new XMLHttpRequest();
-  $('ota_prog').style.display='block'; $('ota_msg').textContent=tr('uploading');
-  xhr.upload.onprogress=e=>{if(e.lengthComputable)$('ota_bar').style.width=(e.loaded/e.total*100).toFixed(0)+'%';};
-  xhr.onload=()=>{try{const j=JSON.parse(xhr.responseText);$('ota_msg').textContent=j.ok?tr('ota_ok'):`${tr('err')}: ${j.err}`;}catch(e){$('ota_msg').textContent='HTTP '+xhr.status;}};
-  xhr.onerror=()=>{$('ota_msg').textContent=tr('up_fail');};
-  xhr.open('POST','/api/ota');
-  xhr.send(f);
+async function dlCoredump(){
+  try{
+    const r=await api('/api/coredump',{as:'blob',timeout:60000});
+    if(r.status===404){toast(tr('cd_none'),'warn');return;}
+    if(!r.ok){toast(`${tr('err')}: ${httpErr(r)}`,'bad');return;}
+    const u=URL.createObjectURL(r.data),a=document.createElement('a');
+    a.href=u;a.download='coredump.elf';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),10000);
+  }catch(e){if(e.code!=='auth') toast(errText(e),'bad');}
 }
+
+// OTA, Reboot & Waiting for the Bridge to Return
+const OTA_MIN=65536,OTA_MAX=0x1E0000; // OTA slot size, see partitions.csv
+function setOtaBusy(on){
+  otaBusy=on;
+  $('btn_ota_up').disabled=on; $('ota_file').disabled=on;
+  if(!on) pollFails=0;
+  updateFresh();
+}
+function otaMsg(txt,col){const m=$('ota_msg');m.textContent=txt;m.style.color=`var(--${col||'acc'})`;}
+// {d} = rebooted, {auth} = rebooted and the RAM session is gone, {same} = never rebooted, {} = no answer
+async function waitReboot(){
+  const t0=Date.now(),up0=lastStatus?lastStatus.sys.uptime_s:null,ok0=lastOkMs;
+  let down=false;
+  while(Date.now()-t0<150000){
+    await sleep(2000);
+    otaMsg(`${tr('ota_wait')} ${Math.round((Date.now()-t0)/1000)}${tr('u_s')}`);
+    try{
+      const r=await api('/api/status',{timeout:4000,noAuth:true,ota:true});
+      if(r.status===401) return {auth:true};
+      if(!r.ok||!r.data||!r.data.sys) continue;
+      const back=up0===null?down:(r.data.sys.uptime_s<up0+(Date.now()-ok0)/1000-5);
+      if(back) return {d:r.data};
+      if(Date.now()-t0>30000) return {same:true};
+    }catch(e){down=true;}
+  }
+  return {};
+}
+async function afterReboot(reload){
+  const w=await waitReboot();
+  setOtaBusy(false);
+  if(w.d||w.auth){
+    const m=w.d?tr('reb_up').replace('{v}',w.d.version):tr('reb_auth');
+    otaMsg(m,'ok');toast(m,'ok');
+    if(reload) setTimeout(()=>location.reload(),1500); // the new firmware may ship another UI
+    else if(w.auth) showAuth('');
+    else pollStatus();
+  }else{
+    const m=tr(w.same?'ota_same':'ota_lost');
+    otaMsg(m,'bad');toast(m,'bad',9000);
+  }
+}
+const SYS_ACT={
+  rb:{url:'/api/ota/rollback',ask:'cfm_rb',btn:'btn_rb',msg:'msg_rb',danger:true,wait:true,reload:true},
+  reb:{url:'/api/reboot',ask:'cfm_rst',btn:'btn_reb',msg:'msg_reb',wait:true},
+  fr:{url:'/api/factory_reset',ask:'cfm_fr',btn:'btn_fr',msg:'msg_fr',danger:true}
+};
+async function sysAct(k){
+  const a=SYS_ACT[k];
+  if(otaBusy){toast(tr('e_ota'),'warn');return;}
+  if(!await askConfirm({title:tr(a.btn),body:tr(a.ask),yes:tr(a.btn),warn:true,danger:a.danger})) return;
+  try{
+    const r=await api(a.url,{method:'POST',timeout:12000});
+    if(!r.ok){toast(`${tr('err')}: ${httpErr(r)}`,'bad');return;}
+    toast(tr(a.msg),'ok');
+  }catch(e){if(e.code!=='auth') toast(errText(e),'bad');return;}
+  if(a.wait){setOtaBusy(true);await afterReboot(!!a.reload);}
+}
+async function uploadOta(){
+  if(otaBusy) return;
+  const f=$('ota_file').files[0]; if(!f){toast(tr('sel_bin'),'warn');return;}
+  if(f.size<OTA_MIN||f.size>OTA_MAX){toast(tr('ota_size'),'bad');return;}
+  let magic=0;
+  try{magic=new Uint8Array(await f.slice(0,1).arrayBuffer())[0];}catch(e){}
+  if(magic!==0xE9){toast(tr('ota_bad'),'bad');return;}
+  if(!await askConfirm({title:tr('btn_ota'),body:tr('cfm_ota').replace('{f}',()=>f.name).replace('{k}',Math.round(f.size/1024)),yes:tr('btn_ota'),danger:true})) return;
+  if(otaBusy) return;
+  setOtaBusy(true);
+  const bar=$('ota_bar'); bar.style.width='0'; $('ota_prog').style.display='block'; otaMsg(tr('uploading'));
+  const res=await new Promise(done=>{
+    const x=new XMLHttpRequest(); let sent=false;
+    x.upload.onprogress=e=>{
+      if(!e.lengthComputable) return;
+      const p=Math.round(e.loaded/e.total*100);
+      bar.style.width=p+'%'; otaMsg(p<100?`${tr('uploading')} ${p}%`:tr('ota_ver'));
+    };
+    x.upload.onload=()=>{sent=true;};
+    x.onload=()=>{
+      let j=null; try{j=JSON.parse(x.responseText);}catch(e){}
+      done({status:x.status,ok:x.status===200&&!!(j&&j.ok),data:j});
+    };
+    x.onerror=x.ontimeout=()=>done({lost:true,sent});
+    x.open('POST','/api/ota'); x.timeout=240000;
+    x.send(f);
+  });
+  // A reply lost after the full upload is ambiguous: the uptime check tells whether the bridge rebooted
+  if(res.ok||(res.lost&&res.sent)){if(res.ok) otaMsg(tr('ota_ok'),'ok');await afterReboot(true);return;}
+  setOtaBusy(false);
+  $('ota_prog').style.display='none';
+  if(res.status===401){otaMsg(tr('e_auth'),'bad');showAuth('');return;}
+  otaMsg(res.lost?tr('up_fail'):`${tr('err')}: ${httpErr(res)}`,'bad');
+}
+window.addEventListener('beforeunload',e=>{if(otaBusy){e.preventDefault();e.returnValue='';}});
 document.addEventListener('visibilitychange',()=>{
   document.body.classList.toggle('paused',document.hidden);
-  if(!document.hidden){pollStatus();fetchHistory(histRange);}
+  if(document.hidden||authLocked||otaBusy) return;
+  pollStatus(); histTick();
+  if(histRange!=='30m') fetchSpark30();
 });
 let pwaPrompt=null;
 const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -3227,6 +3744,7 @@ if(cb){
     renderHistChart();
   };
   cb.addEventListener('wheel',e=>{
+    if(!e.ctrlKey&&!e.metaKey) return; // plain wheel keeps scrolling the page
     e.preventDefault();
     zoomHist(e.deltaY<0?1.25:0.8);
   },{passive:false});
@@ -3269,9 +3787,10 @@ function toggleVmRangeBtns(){
   if($('btn_r7d')) $('btn_r7d').style.display=on?'inline-block':'none';
   if($('btn_r30d')) $('btn_r30d').style.display=on?'inline-block':'none';
 }
-async function fetchVmHistory(rng){
+async function fetchVmHistory(rng,ac){
   const base=(appPrefs.vm_url||'').trim().replace(/\/+$/,'');
-  if(!base){histPts=[];renderHistChart();return;}
+  if(!base){histPts=[];histLoad=false;renderHistChart();return;}
+  vmLastMs=Date.now();
   const days=(rng==='30d')?30:7, step=(rng==='30d')?7200:1800;
   const endS=Math.floor(Date.now()/1000), startS=endS-days*86400;
   const sel='{__name__=~"jsdsolar_(pv_power_watts|load_power_watts|grid_power_watts|battery_power_watts|battery_voltage_volts|battery_soc_percent|temperature_celsius)|jkbms_(pack_voltage_volts|power_watts|soc_percent|cell_delta_volts)"}';
@@ -3279,9 +3798,10 @@ async function fetchVmHistory(rng){
   const hdrs={};
   if(appPrefs.vm_tok&&appPrefs.vm_tok.trim()) hdrs['Authorization']='Bearer '+appPrefs.vm_tok.trim();
   try{
-    const r=await fetch(u,{headers:hdrs});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    const j=await r.json();
+    const r=await api(u,{headers:hdrs,signal:ac.signal,timeout:25000,noAuth:true});
+    if(ac!==histAc||rng!==histRange) return;
+    if(!r.ok||!r.data) throw apiErr('http');
+    const j=r.data;
     const res=(j&&j.data&&j.data.result)||[];
     const byT=new Map();
     const getP=ts=>{
@@ -3315,12 +3835,12 @@ async function fetchVmHistory(rng){
       if(p._bms_soc!==null) p.soc=p._bms_soc;
       return p;
     });
-    histPts=pts;
+    histPts=pts; histLoad=false; histErr='';
     renderHistChart();
   }catch(e){
-    histPts=[];
+    if(e.code==='abort'||ac!==histAc||rng!==histRange) return;
+    histLoad=false; histErr='vm_err';
     renderHistChart();
-    $('chart_meta').textContent=`${rng} · ${tr('vm_err')}`;
   }
 }
 
@@ -3344,9 +3864,9 @@ async function loadForecast(force){
   }
   const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=shortwave_radiation,cloud_cover,temperature_2m&current=temperature_2m,cloud_cover,weather_code&forecast_days=2&timezone=auto`;
   try{
-    const r=await fetch(u);
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    const j=await r.json();
+    const r=await api(u,{noAuth:true,timeout:15000});
+    if(!r.ok) throw apiErr('http');
+    const j=r.data;
     if(!j||!j.hourly||!Array.isArray(j.hourly.time)) throw new Error('bad');
     fcState.data=j;
     try{localStorage.setItem('jsd_fc_v1',JSON.stringify({ts:Date.now(),lat,lon,data:j}));}catch(e){}
@@ -3412,9 +3932,11 @@ function renderForecastCanvas(){
   const cs=getComputedStyle(document.documentElement);
   const bdCol=cs.getPropertyValue('--bd').trim()||'#223047';
   const mutCol=cs.getPropertyValue('--mut').trim()||'#8fa3bf';
+  const pvCol=cs.getPropertyValue('--s-pv').trim()||'#f59e0b';
+  const accCol=cs.getPropertyValue('--acc').trim()||'#38bdf8';
   const padL=38,padR=10,padT=10,padB=20,pW=W-padL-padR,pH=H-padT-padB;
   const maxW=Math.max(500,Math.ceil((appPrefs.kwp||3.2)*1050/500)*500);
-  ctx.strokeStyle=bdCol;ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.font='10px sans-serif';ctx.fillStyle=mutCol;
+  ctx.strokeStyle=bdCol;ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.font='11px sans-serif';ctx.fillStyle=mutCol;
   for(let g=0;g<=2;g++){
     const y=padT+(pH*g)/2, val=Math.round(maxW*(1-g/2));
     ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
@@ -3437,7 +3959,7 @@ function renderForecastCanvas(){
   ctx.fillStyle='rgba(245,158,11,0.22)';ctx.fill();
   ctx.beginPath();
   pts.forEach((p,idx)=>{const x=xAt(idx),y=yAt(p.estW);if(idx===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
-  ctx.strokeStyle='#f59e0b';ctx.lineWidth=2;ctx.stroke();
+  ctx.strokeStyle=pvCol;ctx.lineWidth=2;ctx.stroke();
   // X ticks + midnight divider + "Now" marker
   const d0=pts[0].t.slice(0,10);
   const midIdx=pts.findIndex(p=>p.t.slice(0,10)!==d0);
@@ -3449,7 +3971,7 @@ function renderForecastCanvas(){
   const nowIdx=pts.findIndex(p=>p.t.slice(0,13)===nowStr);
   if(nowIdx>=0){
     const nx=xAt(nowIdx);
-    ctx.strokeStyle='#22d3ee';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+    ctx.strokeStyle=accCol;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
     ctx.beginPath();ctx.moveTo(nx,padT);ctx.lineTo(nx,padT+pH);ctx.stroke();ctx.setLineDash([]);
   }
   ctx.fillStyle=mutCol;ctx.textAlign='center';
@@ -3460,7 +3982,7 @@ function renderForecastCanvas(){
   const tip=$('fc_tip');
   if(fcState.hover>=0&&fcState.hover<pts.length){
     const hi=fcState.hover, p=pts[hi], hx=xAt(hi);
-    ctx.strokeStyle='#f59e0b';ctx.lineWidth=1;ctx.setLineDash([2,2]);
+    ctx.strokeStyle=pvCol;ctx.lineWidth=1;ctx.setLineDash([2,2]);
     ctx.beginPath();ctx.moveTo(hx,padT);ctx.lineTo(hx,padT+pH);ctx.stroke();ctx.setLineDash([]);
     tip.textContent='';
     const hd=document.createElement('div');hd.style.fontWeight='700';hd.textContent=p.t.replace('T',' ');tip.appendChild(hd);
@@ -3515,14 +4037,14 @@ function setEvFilter(f){
 async function fetchEvents(){
   if(authLocked) return;
   try{
-    const r=await fetch('/api/events');
-    if(!r.ok) return;
-    const d=await r.json();
+    const r=await api('/api/events');
+    if(!r.ok||!r.data) throw apiErr('http');
+    const d=r.data;
     evItems=d.events||[];
     evUptimeS=d.uptime_s||0;
     if(typeof d.seq==='number'){lastEvSeq=d.seq;lastSeenEvSeq=d.seq;localStorage.setItem('jsd_ev_seen',String(d.seq));if($('ev_badge'))$('ev_badge').style.display='none';}
     renderEvents();
-  }catch(e){}
+  }catch(e){if(e.code!=='auth') toast(errText(e),'bad');}
 }
 function fmtEvDur(sec){
   sec=Math.max(0,Math.round(Number(sec)||0));
@@ -3638,18 +4160,40 @@ function renderSchedule(data){
     box.appendChild(row);
   });
 }
-async function fetchSchedule(){
-  if(authLocked) return;
+function setSchedDirty(v){schedDirty=v;$('sc_dirty').style.display=v?'inline':'none';}
+['input','change'].forEach(ev=>$('sched_card').addEventListener(ev,()=>{if(schedLoaded) setSchedDirty(true);}));
+async function fetchSchedule(force){
+  if(authLocked||(schedLoaded&&schedDirty&&!force)) return;
+  const msg=$('sc_msg');
   try{
-    const r=await fetch('/api/schedule');
-    if(!r.ok) return;
-    const d=await r.json();
-    renderSchedule(d);
-  }catch(e){}
+    const r=await api('/api/schedule');
+    if(!r.ok||!r.data||!Array.isArray(r.data.rules)||!r.data.rules.length) throw apiErr('http');
+    if(schedLoaded&&schedDirty&&!force) return; // edited while the request was in flight
+    renderSchedule(r.data);
+    schedLoaded=true; setSchedDirty(false);
+    $('btn_sc_save').disabled=false;
+    if(msg.dataset.err){msg.textContent='';delete msg.dataset.err;}
+  }catch(e){
+    if(e.code==='auth') return;
+    msg.dataset.err='1'; msg.style.color='var(--bad)';
+    msg.textContent=schedLoaded?errText(e):`${tr('sc_lerr')} (${errText(e)})`;
+  }
+}
+// Current form state in the /api/schedule format
+function readSchedForm(){
+  const pTm=s=>{const m=String(s||'00:00').split(':');return [Math.max(0,Math.min(23,parseInt(m[0],10)||0)),Math.max(0,Math.min(59,parseInt(m[1],10)||0))];};
+  const num=id=>parseInt($(id).value,10)||0;
+  const rules=Array.from(document.querySelectorAll('#sc_rows .sched-row')).map((_,i)=>{
+    const [sh,sm]=pTm($('sc_st_'+i).value),[eh,em]=pTm($('sc_et_'+i).value);
+    let soc=num('sc_s_'+i);
+    if(soc>0&&soc<20) soc=20; if(soc>100) soc=100;
+    return {en:$('sc_en_'+i).checked,sh,sm,eh,em,act:num('sc_a_'+i),val:num('sc_v_'+i),soc};
+  });
+  return {enabled:$('sc_en').checked,rules};
 }
 function fillNightPreset(){
-  if(!schedData) schedData={enabled:true,active_rule:0,can_write:true,ntp_ok:true,rules:[{},{},{},{}]};
-  const cur=schedData.rules||[];
+  if(!schedLoaded){toast(tr('sc_lerr'),'bad');return;}
+  const cur=readSchedForm().rules;
   schedData.enabled=true;
   schedData.rules=[
     {en:true,sh:23,sm:0,eh:7,em:0,act:0,val:0,soc:90},
@@ -3658,26 +4202,20 @@ function fillNightPreset(){
     cur[3]||{en:false,sh:0,sm:0,eh:0,em:0,act:2,val:0,soc:0}
   ];
   renderSchedule(schedData);
+  setSchedDirty(true);
 }
 async function saveSchedule(){
-  const msg=$('sc_msg'); msg.textContent=tr('sc_saving'); msg.style.color='var(--acc)';
-  const pTm=s=>{const m=String(s||'00:00').split(':');return [Math.max(0,Math.min(23,parseInt(m[0],10)||0)),Math.max(0,Math.min(59,parseInt(m[1],10)||0))];};
-  const rules=[];
-  for(let i=0;i<4;i++){
-    const [sh,sm]=pTm($('sc_st_'+i)?$('sc_st_'+i).value:'00:00');
-    const [eh,em]=pTm($('sc_et_'+i)?$('sc_et_'+i).value:'00:00');
-    const act=parseInt($('sc_a_'+i)?$('sc_a_'+i).value:'0',10)||0;
-    const val=parseInt($('sc_v_'+i)?$('sc_v_'+i).value:'0',10)||0;
-    let soc=parseInt($('sc_s_'+i)?$('sc_s_'+i).value:'0',10)||0;
-    if(soc>0&&soc<20) soc=20; if(soc>100) soc=100;
-    rules.push({en:!!($('sc_en_'+i)&&$('sc_en_'+i).checked),sh,sm,eh,em,act,val,soc});
-  }
+  const msg=$('sc_msg'),btn=$('btn_sc_save');
+  const form=readSchedForm();
+  if(!schedLoaded||!form.rules.length){toast(tr('sc_lerr'),'bad');return;}
+  msg.textContent=tr('sc_saving'); msg.style.color='var(--acc)'; delete msg.dataset.err;
+  btn.disabled=true;
   try{
-    const r=await fetch('/api/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!!$('sc_en').checked,rules})});
-    const d=await r.json().catch(()=>({ok:false}));
-    if(r.ok&&d.ok){msg.textContent=tr('sc_saved');msg.style.color='var(--ok)';fetchSchedule();}
-    else{msg.textContent=`${tr('sc_err')} (${d.err||r.status})`;msg.style.color='var(--err)';}
-  }catch(e){msg.textContent=tr('sc_err');msg.style.color='var(--err)';}
+    const r=await api('/api/schedule',{json:form});
+    if(r.ok&&r.data&&r.data.ok){msg.textContent=tr('sc_saved');msg.style.color='var(--ok)';setSchedDirty(false);fetchSchedule(true);}
+    else{msg.textContent=`${tr('sc_err')} (${httpErr(r)})`;msg.style.color='var(--bad)';}
+  }catch(e){msg.textContent=`${tr('sc_err')} (${errText(e)})`;msg.style.color='var(--bad)';}
+  finally{btn.disabled=false;}
 }
 
 applyTheme(appPrefs.theme);
@@ -3686,11 +4224,18 @@ applySolarVisibility(solarVis);
 toggleVmRangeBtns();
 initTips();
 setLang(lang);
+applyCellMode();
+document.querySelectorAll('.fnode').forEach(n=>{
+  n.tabIndex=0;n.setAttribute('role','button');
+  n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.click();}});
+});
 if(solarVis) loadForecast(false);
-pollStatus();
-fetchHistory('24h');
-pollTimer=setInterval(pollStatus,3000);
-setInterval(()=>{if(!document.hidden) fetchHistory(histRange);},30000);
+window.addEventListener('hashchange',()=>activateTab(tabFromHash()));
+activateTab(tabFromHash());
+pollStatus().then(()=>schedulePoll(3000));
+fetchHistory(histRange);
+setInterval(updateFresh,1000);
+setInterval(histTick,30000);
 </script>
 </body>
 </html>
